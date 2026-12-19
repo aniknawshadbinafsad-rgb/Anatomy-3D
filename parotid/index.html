@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parotid gland 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Parotid gland <span style="font-weight:500;opacity:.8">· 3D অ্যাটলাস</span></h1>
+  <p class="lead">Parotid gland-এর পৃষ্ঠ, দুই lobe, চারপাশের সম্পর্ক, ভেতরের facial nerve, retromandibular vein আর external carotid, কিনারা দিয়ে কী বের হয়, parotid duct আর secretomotor পথ।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="true">পৃষ্ঠ</button>
+     <button class="btn" data-mode="lobe" aria-pressed="false">দুই lobe</button>
+     <button class="btn" data-mode="rel" aria-pressed="false">চারপাশ</button>
+     <button class="btn" data-mode="inside" aria-pressed="false">ভেতরে কী</button>
+     <button class="btn" data-mode="border" aria-pressed="false">কিনারা দিয়ে কী বের হয়</button>
+     <button class="btn" data-mode="duct" aria-pressed="false">Parotid duct</button>
+     <button class="btn" data-mode="sec" aria-pressed="false">Secretomotor পথ</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="lat">ডান পাশ</button>
+     <button class="btn" data-view="latL">বাঁ পাশ</button>
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="aobl">সামনে-ডানে</button>
+     <button class="btn" data-view="pobl">পেছনে-ডানে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+     <button class="btn" data-view="med">ভেতর থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="bone"><i class="dot" style="background:#ece4d4"></i>খুলি ও mandible</label>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#c8553d"></i>পাশের muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="ctx"><i class="dot" style="background:#f6f1e4"></i>উপরের molar দাঁত</label>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>Facial nerve, great auricular, auriculotemporal</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>Artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>Vein</label>
+     <label class="tog"><input type="checkbox" data-layer="duct"><i class="dot" style="background:#f1faee"></i>Parotid duct, accessory parotid</label>
+     <label class="tog"><input type="checkbox" data-layer="lig"><i class="dot" style="background:#d8d2c0"></i>Stylomandibular ligament</label>
+     <label class="tog"><input type="checkbox" data-layer="node"><i class="dot" style="background:#90be6d"></i>Lymph node</label>
+     <label class="tog"><input type="checkbox" data-layer="sec"><i class="dot" style="background:#2ec4b6"></i>Secretomotor পথ</label>
+     <label class="tog"><input type="checkbox" data-layer="skin"><i class="dot" style="background:#e8b89a"></i>Skin (স্বচ্ছ)</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-gland">অবস্থান ও পৃষ্ঠ</a><a href="#s-in">ভেতরে ও কিনারায়</a><a href="#s-duct">Duct ও nerve supply</a><a href="#s-app">Applied ও viva</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-gland"><div class="wrap two">
+ <div>
+  <h2>অবস্থান, আকার, capsule</h2>
+  <ul>
+   <li><b>কী:</b> সবচেয়ে বড় salivary gland, শুধু serous, ওজন প্রায় ১৫ গ্রাম।</li>
+   <li><b>কোথায়:</b> কানের নিচে আর সামনে; ramus of mandible আর sternocleidomastoid-এর মাঝের ফাঁকে (retromandibular fossa), সামনে masseter-এর ওপর ছড়ানো।</li>
+   <li><b>আকার:</b> উল্টো তিন-পাশওয়ালা pyramid: চার পৃষ্ঠ (superior, superficial, anteromedial, posteromedial), তিন কিনারা (anterior, posterior, medial), নিচে apex।</li>
+   <li><b>Capsule:</b> deep cervical fascia-র investing স্তর দুই পাতায় ভাগ হয়ে ঘিরে রাখে। বাইরের পাতা মোটা, zygomatic arch-এ লাগে; ভেতরের পাতা পাতলা, styloid, mandible আর tympanic plate-এ লাগে। ভেতরের পাতা মোটা হয়ে stylomandibular ligament।</li>
+   <li><b>দুই lobe:</b> facial nerve-এর তল gland-কে বড় superficial আর ছোট deep lobe-এ ভাগ করে।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>পৃষ্ঠগুলোর সম্পর্ক</h2>
+  <ul>
+   <li><b>Superior surface:</b> external acoustic meatus-এর cartilage অংশ, TMJ-এর পেছন দিক।</li>
+   <li><b>Superficial surface:</b> skin, superficial fascia (great auricular nerve, superficial parotid node, platysma-র পেছনের আঁশ), parotid fascia।</li>
+   <li><b>Anteromedial surface:</b> masseter, ramus, TMJ-এর বাইরের দিক, medial pterygoid।</li>
+   <li><b>Posteromedial surface:</b> mastoid (sternocleidomastoid, digastric-এর posterior belly), styloid আর তার muscle; styloid-এর গভীরে internal carotid, internal jugular, IX–XII।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-in"><div class="wrap two">
+ <div>
+  <h2>ভেতরের জিনিস (বাইরে থেকে ভেতরে)</h2>
+  <ul>
+   <li><b>Facial nerve:</b> সবচেয়ে বাইরে। Posteromedial surface দিয়ে ঢুকে দুই ভাগ, তারপর পাঁচ শাখা।</li>
+   <li><b>Retromandibular vein:</b> মাঝে। Superficial temporal আর maxillary vein মিলে তৈরি।</li>
+   <li><b>External carotid artery:</b> সবচেয়ে গভীরে। Neck of mandible-এর পেছনে superficial temporal আর maxillary-তে ভাগ।</li>
+   <li><b>অন্যান্য:</b> deep parotid lymph node, auriculotemporal nerve-এর শাখা।</li>
+  </ul>
+  <p>মনে রাখার উপায়: বাইরে থেকে ভেতরে Nerve, Vein, Artery।</p>
+ </div>
+ <div>
+  <h2>কোন কিনারা দিয়ে কী বের হয়</h2>
+  <ul>
+   <li><b>Superior surface:</b> superficial temporal artery ও vein, auriculotemporal nerve, facial nerve-এর temporal শাখা।</li>
+   <li><b>Anterior border:</b> zygomatic শাখা, transverse facial artery, উপরের buccal শাখা, parotid duct, নিচের buccal শাখা, marginal mandibular শাখা।</li>
+   <li><b>Apex:</b> cervical শাখা, retromandibular vein-এর সামনের আর পেছনের ভাগ।</li>
+   <li><b>Posterior border:</b> posterior auricular artery ও vein।</li>
+   <li><b>Anteromedial surface:</b> maxillary artery ও vein।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-duct"><div class="wrap two">
+ <div>
+  <h2>Parotid duct (Stensen's duct)</h2>
+  <ul>
+   <li><b>দৈর্ঘ্য:</b> প্রায় ৫ সেমি।</li>
+   <li><b>পথ:</b> anterior border থেকে masseter-এর ওপর দিয়ে সামনে; masseter-এর সামনের কিনারায় ভেতরে বাঁক; buccal pad of fat, buccopharyngeal fascia, buccinator ফুঁড়ে mucosa-র নিচে তেরছা।</li>
+   <li><b>মুখ:</b> উপরের দ্বিতীয় molar-এর মুকুটের উল্টো দিকে, গালের ভেতরে papilla-য়।</li>
+   <li><b>Surface marking:</b> tragus-এর নিচের কিনারা থেকে নাকের ala আর উপরের ঠোঁটের লাল কিনারার মাঝখান পর্যন্ত রেখার মাঝের এক-তৃতীয়াংশ।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Nerve, রক্ত আর lymph</h2>
+  <ul>
+   <li><b>Parasympathetic (secretomotor):</b> inferior salivatory nucleus → IX → tympanic nerve → tympanic plexus → lesser petrosal nerve → otic ganglion (relay) → auriculotemporal nerve → gland।</li>
+   <li><b>Sympathetic:</b> superior cervical ganglion থেকে external carotid-এর plexus দিয়ে; vasomotor।</li>
+   <li><b>Sensory:</b> auriculotemporal; capsule great auricular (C2, C3)।</li>
+   <li><b>Artery:</b> external carotid আর তার শাখা। <b>Vein:</b> retromandibular vein-এ।</li>
+   <li><b>Lymph:</b> parotid node থেকে upper deep cervical node-এ।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-app"><div class="wrap two">
+ <div>
+  <h2>Applied</h2>
+  <ul>
+   <li><b>Mumps:</b> viral parotitis। শক্ত capsule ফুলতে দেয় না, তাই খুব ব্যথা; চিবোলে বাড়ে (TMJ আর masseter-এর চাপ)। Papilla লাল হয়।</li>
+   <li><b>Parotid abscess:</b> শক্ত capsule-এর কারণে fluctuation বোঝা যায় না। কাটা হয় আড়াআড়ি (horizontal), facial nerve-এর শাখার সমান্তরালে (Hilton's method)।</li>
+   <li><b>Parotid tumour:</b> সবচেয়ে বেশি pleomorphic adenoma, বেশিরভাগ superficial lobe-এ। Malignant tumour facial nerve আক্রান্ত করে, তাই facial palsy হলে malignancy সন্দেহ।</li>
+   <li><b>Parotidectomy:</b> facial nerve ঝুঁকিতে। Superficial parotidectomy-তে nerve রেখে বাইরের lobe তোলা হয়; retromandibular vein ধরে nerve খোঁজা যায়।</li>
+   <li><b>Frey's syndrome:</b> parotidectomy-র পর auriculotemporal-এর parasympathetic আঁশ ভুল করে গালের skin-এর sweat gland-এ জুড়ে যায়: খাওয়ার সময় গাল ঘামে আর লাল হয় (gustatory sweating)।</li>
+   <li><b>গালের ক্ষত:</b> masseter-এর ওপরের গভীর ক্ষতে duct কাটা পড়তে পারে।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Viva</h2>
+ <details><summary>Parotid-এর ভেতরে কী কী আছে, কোন ক্রমে?</summary><p>বাইরে থেকে ভেতরে: facial nerve, retromandibular vein, external carotid artery। এছাড়া lymph node আর auriculotemporal-এর শাখা।</p></details>
+ <details><summary>Mumps-এ এত ব্যথা কেন?</summary><p>Investing fascia-র শক্ত capsule ফুলতে দেয় না; capsule-এর sensory great auricular nerve।</p></details>
+ <details><summary>Parotid-এর secretomotor পথ বলো।</summary><p>Inferior salivatory nucleus, glossopharyngeal, tympanic nerve, tympanic plexus, lesser petrosal, otic ganglion, auriculotemporal।</p></details>
+ <details><summary>Parotid duct কোথায় খোলে?</summary><p>উপরের দ্বিতীয় molar-এর মুকুটের উল্টো দিকে, গালের ভেতরের papilla-য়।</p></details>
+ <details><summary>Duct buccinator ফুঁড়ে যাওয়ার কাজ কী?</summary><p>তেরছা পথ আর buccinator-এর চাপ valve-এর মতো; মুখ ফোলালে বাতাস gland-এ ঢোকে না।</p></details>
+ <details><summary>Frey's syndrome কী?</summary><p>Parotidectomy-র পর খাওয়ার সময় গাল ঘামা আর লাল হওয়া; auriculotemporal-এর secretomotor আঁশ sweat gland-এ জুড়ে যায়।</p></details>
+ <details><summary>Parotid abscess কীভাবে কাটা হয়?</summary><p>আড়াআড়ি, facial nerve-এর শাখার সমান্তরালে (Hilton's method)।</p></details>
+ <details><summary>Parotid আর submandibular gland-কে কী আলাদা করে?</summary><p>Stylomandibular ligament।</p></details>
+ </div>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i>, Head &amp; Neck (খণ্ড ৩): parotid region অধ্যায়। নিজের ভাষায় লেখা; পৃষ্ঠা নম্বর মিলিয়ে নিতে হবে।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। Masseter, pterygoid, digastric, stylohyoid, SCM, buccinator, খুলি, দাঁত আর skin স্ক্যানের। Parotid gland নিজে স্ক্যানে নেই: এই আসল গঠনগুলোর মাঝের ফাঁকা জায়গা ভরে বানানো, আকার আনুমানিক। Nerve, artery, vein আর duct-এর পথ স্কিম্যাটিক, muscle আর হাড়ের আসল জায়গা ধরে বসানো। Secretomotor পথের খুলির ভেতরের অংশ আন্দাজে।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

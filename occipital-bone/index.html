@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Occipital bone 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Occipital bone <span style="font-weight:500;opacity:.8">· মাথার পেছনের হাড়</span></h1>
+  <p class="lead">আসল মানুষের স্ক্যান থেকে নেওয়া occipital bone, সাথে আসল ঘাড়ের muscle, atlas আর পাশের হাড়। Atlanto-occipital joint-এর তল মেশ থেকে মাপা। লেখা A.K. Datta (Head &amp; Neck) অনুযায়ী।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="true">অংশ</button>
+     <button class="btn" data-mode="lm" aria-pressed="false">landmark</button>
+     <button class="btn" data-mode="att" aria-pressed="false">muscle</button>
+     <button class="btn" data-mode="art" aria-pressed="false">জোড়া</button>
+     <button class="btn" data-mode="rel" aria-pressed="false">আশেপাশে</button>
+     <button class="btn" data-mode="nv" aria-pressed="false">nerve ও নালী</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="post">পেছনে</button>
+     <button class="btn" data-view="lat">বাইরে থেকে</button>
+     <button class="btn" data-view="med">ভেতর থেকে</button>
+     <button class="btn" data-view="sup">উপর থেকে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>nerve (স্কিম্যাটিক)</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>vein ও sinus</label>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#d1495b"></i>muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="vert"><i class="dot" style="background:#d9d0bd"></i>পাশের হাড়</label>
+     <label class="tog"><input type="checkbox" data-layer="skull"><i class="dot" style="background:#e8e0cc"></i>খুলির বাকি হাড়</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-gen">সাধারণ</a><a href="#s-feat">বৈশিষ্ট্য</a><a href="#s-art">জোড়া ও muscle</a><a href="#s-dev">clinical</a><a href="#s-viva">ভাইভা</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-gen"><div class="wrap two">
+ <div>
+  <h2>সাধারণ</h2>
+  <ul>
+   <li>খুলির পেছন আর base-এর পেছনের অংশ, unpaired। মাঝে <b>foramen magnum</b>।</li>
+   <li>জোড়া: দুই parietal (lambdoid), দুই temporal (occipitomastoid, petro-occipital), sphenoid (spheno-occipital), atlas (atlanto-occipital joint)।</li>
+   <li>Posterior cranial fossa-র বেশিরভাগ এর ভেতরে।</li>
+  </ul>
+  <p class="ref">Datta, Head &amp; Neck: osteology (পৃষ্ঠা নম্বর মেলানো বাকি)</p>
+ </div>
+ <div>
+  <h2>অংশ</h2>
+  <ul>
+   <li><b>Squamous part:</b> Foramen magnum-এর পেছনে-উপরে বাঁকা খোল। বাইরে inion (external occipital protuberance), superior আর inferior nuchal line, external occipital crest। ভেতরে cruciform eminence: মাঝে internal occipital protuberance, চারপাশে দুই cerebral আর দুই cerebellar fossa।</li>
+   <li><b>Lateral (condylar) part:</b> Foramen magnum-এর দুই পাশে। নিচে condyle; condyle-এর উপরে hypoglossal canal, পেছনে condylar fossa। বাইরে jugular process (rectus capitis lateralis), তার সামনে jugular notch (jugular foramen-এর পেছনের অংশ); ভেতরে jugular tubercle। সীমা আনুমানিক।</li>
+   <li><b>Basilar part:</b> Foramen magnum থেকে সামনে-উপরে চওড়া দণ্ড, sphenoid-এর body-র সাথে মেশে। নিচে pharyngeal tubercle (pharyngeal raphe), তার পাশে longus capitis আর rectus capitis anterior। উপরে clivus (pons, medulla, basilar artery)।</li>
+   <li><b>Occipital condyle:</b> Lateral অংশের নিচে ডিম্বাকার উত্তল তল, সামনে-ভেতরে ঘোরা; atlas-এর superior facet-এর সাথে atlanto-occipital joint (মাথা হ্যাঁ বলা)। ভেতরের পাশে alar ligament-এর tubercle।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-feat"><div class="wrap two">
+ <div>
+  <h2>ভেতরের পৃষ্ঠ</h2>
+  <ul>
+   <li><b>Cruciform eminence:</b> মাঝে internal occipital protuberance (confluence of sinuses); উপরের ডালে superior sagittal sinus, দুই পাশে transverse sinus-এর খাঁজ, নিচে internal occipital crest (falx cerebelli, occipital sinus)।</li>
+   <li>উপরের দুই fossa-য় occipital lobe, নিচের দুই fossa-য় cerebellum।</li>
+   <li>Condyle-এর উপরে jugular tubercle; পাশে sigmoid sinus-এর খাঁজের শেষ অংশ jugular notch-এ।</li>
+  </ul>
+  <h2>Foramen magnum দিয়ে যা যায়</h2>
+  <ul>
+   <li>Medulla আর spinal cord-এর সংযোগ, meninges।</li>
+   <li>দুই vertebral artery, anterior আর posterior spinal artery।</li>
+   <li>Accessory nerve-এর spinal root।</li>
+   <li>Apical ligament, tectorial membrane, cruciform ligament-এর উপরের অংশ।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>হাড়টা ঠিকভাবে ধরা</h2>
+  <ul>
+   <li>Foramen magnum নিচে, squamous অংশ পেছনে-উপরে।</li>
+   <li>Basilar অংশ সামনে-উপরে উঠে sphenoid-এর দিকে।</li>
+   <li>দুই condyle foramen magnum-এর সামনের অর্ধেকের দুই পাশে, নিচে মুখ করা।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-art"><div class="wrap two">
+ <div>
+  <h2>জোড়া</h2>
+  <table class="cmp"><thead><tr><th>জোড়া</th><th>কোথায়</th></tr></thead><tbody><tr><td>Lambdoid suture</td><td>দুই parietal আর occipital-এর মাঝে উল্টো V; মাথায় lambda।</td></tr><tr><td>Occipitomastoid ও petro-occipital জোড়া</td><td>Occipital আর temporal-এর mastoid অংশ (পেছনে), আর petrous অংশ (base-এ; মাঝে jugular foramen)।</td></tr><tr><td>Spheno-occipital জোড়া (synchondrosis)</td><td>Sphenoid-এর body আর occipital-এর basilar অংশ; hyaline cartilage-এর জোড়া, ২৫ বছরের মধ্যে হাড় হয়ে মেশে।</td></tr><tr><td>Atlanto-occipital joint</td><td>Synovial (ellipsoid) joint: occipital condyle আর atlas-এর superior facet; মাথা হ্যাঁ বলার মতো সামনে-পেছনে নড়ে।</td></tr></tbody></table>
+ </div>
+ <div>
+  <h2>muscle-এর attachment</h2>
+  <table class="cmp"><thead><tr><th>muscle</th><th>কোথায়</th></tr></thead><tbody id="tbl-att"></tbody></table>
+  <p class="note">Ligamentum nuchae (external crest আর inion), superior constrictor ও pharyngeal raphe (pharyngeal tubercle), anterior ও posterior atlanto-occipital membrane (foramen magnum-এর কিনারা), alar ligament (condyle-এর ভেতরে), tectorial membrane আর apical ligament (basilar অংশের উপরে) স্ক্যানে নেই।</p>
+ </div>
+</div></section>
+<section class="band sec" id="s-dev"><div class="wrap two">
+ <div>
+  <h2>Development আর ossification</h2>
+  <ul>
+   <li>মিশ্র ossification। Squama-র উপরের অংশ (interparietal) membrane-এ, বাকিটা cartilage-এ।</li>
+   <li>জন্মের সময় চার আলাদা অংশ; squama আর lateral অংশ ২–৩ বছরে, basilar অংশ ৬ বছরে মেশে।</li>
+   <li>Interparietal অংশ আলাদা থেকে গেলে <b>inca bone</b>।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>clinical</h2>
+  <ul>
+   <li><b>Foramen magnum herniation (coning):</b> মাথার ভেতরে চাপ বাড়লে cerebellar tonsil নিচে নেমে medulla চাপে; শ্বাস আর হৃদস্পন্দন থেমে যেতে পারে। তাই চাপ বেশি থাকলে lumbar puncture বিপজ্জনক।</li>
+   <li><b>Arnold-Chiari malformation:</b> cerebellum আর medulla foramen magnum দিয়ে নিচে নামা (জন্মগত)।</li>
+   <li><b>Cisternal puncture:</b> inion আর C2-এর spine-এর মাঝে, foramen magnum-এর পেছনে cerebellomedullary cistern।</li>
+   <li><b>Posterior cranial fossa fracture:</b> mastoid-এর পেছনে কালশিটে (Battle's sign)।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-viva"><div class="wrap">
+<h2>ভাইভায় যা জিজ্ঞেস করে</h2>
+ <details><summary>Occipital-এর চার অংশ কী?</summary><p>Squamous, দুই lateral (condylar), basilar।</p></details>
+ <details><summary>Foramen magnum দিয়ে কী যায়?</summary><p>Medulla-spinal cord-এর সংযোগ, meninges, vertebral artery, spinal artery, accessory nerve-এর spinal root, apical ligament আর tectorial membrane।</p></details>
+ <details><summary>Hypoglossal canal কোথায়?</summary><p>Condyle-এর উপরে, lateral অংশে; hypoglossal nerve যায়।</p></details>
+ <details><summary>Internal occipital protuberance-এ কী থাকে?</summary><p>Confluence of sinuses।</p></details>
+ <details><summary>Superior nuchal line-এ কোন muscle লাগে?</summary><p>ভেতরে trapezius, বাইরে sternocleidomastoid আর splenius capitis।</p></details>
+ <details><summary>Atlanto-occipital joint কোন ধরনের?</summary><p>Synovial, ellipsoid; মাথা সামনে-পেছনে (হ্যাঁ) আর একটু পাশে।</p></details>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i> (Head &amp; Neck), Osteology। এই খণ্ডের পৃষ্ঠা নম্বর এখনো মেলানো হয়নি, বইয়ের সাথে মিলিয়ে নিন।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। হাড়, landmark, বড় ছিদ্র আর জোড়ার তল মেশ থেকে মাপা। muscle-এর attachment: স্ক্যানের muscle যেখানে হাড় ছোঁয়, বইয়ে বলা হাড়ের ভেতরে। ছোট ছিদ্র, nerve আর ছোট রক্তনালী স্ক্যানে নেই, সেগুলো শুধু লেখায়।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ear 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Ear <span style="font-weight:500;opacity:.8">· 3D অ্যাটলাস</span></h1>
+  <p class="lead">Auricle, external acoustic meatus আর tympanic membrane, middle ear-এর দেয়াল আর তিন ossicle, auditory tube আর mastoid antrum, inner ear-এর labyrinth আর temporal হাড়ের ভেতরে facial nerve।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="ext" aria-pressed="true">External ear</button>
+     <button class="btn" data-mode="parts" aria-pressed="false">তিন ভাগ</button>
+     <button class="btn" data-mode="mid" aria-pressed="false">Middle ear</button>
+     <button class="btn" data-mode="inner" aria-pressed="false">Inner ear</button>
+     <button class="btn" data-mode="fac" aria-pressed="false">Facial nerve</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="lat">ডান পাশ</button>
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="sup">ওপর থেকে</button>
+     <button class="btn" data-view="aobl">সামনে-ডানে</button>
+     <button class="btn" data-view="post">পেছনে-ডানে</button>
+     <button class="btn" data-view="med">ভেতর থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="bone"><i class="dot" style="background:#ece4d4"></i>Temporal হাড় আর খুলি</label>
+     <label class="tog"><input type="checkbox" data-layer="outer"><i class="dot" style="background:#e8b89a"></i>Meatus আর tympanic membrane</label>
+     <label class="tog"><input type="checkbox" data-layer="middle"><i class="dot" style="background:#a8dadc"></i>Middle ear, antrum, auditory tube</label>
+     <label class="tog"><input type="checkbox" data-layer="oss"><i class="dot" style="background:#f6f1e4"></i>Ossicle</label>
+     <label class="tog"><input type="checkbox" data-layer="inner"><i class="dot" style="background:#b5a8e0"></i>Inner ear আর IAM</label>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>Nerve</label>
+     <label class="tog"><input type="checkbox" data-layer="vessel"><i class="dot" style="background:#e0443e"></i>ICA আর sigmoid sinus</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-ext">External ear</a><a href="#s-mid">Middle ear</a><a href="#s-in">Inner ear ও facial nerve</a><a href="#s-app">Applied ও viva</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-ext"><div class="wrap two">
+ <div>
+  <h2>External ear</h2>
+  <ul>
+   <li><b>Auricle:</b> elastic cartilage-এর কাঠামো; helix, antihelix, concha, tragus, lobule (cartilage নেই)।</li>
+   <li><b>Nerve:</b> auriculotemporal, great auricular, lesser occipital, vagus-এর auricular শাখা।</li>
+   <li><b>Meatus:</b> প্রায় ২৪ মিমি; বাইরের এক-তৃতীয়াংশ cartilage, ভেতরের দুই-তৃতীয়াংশ হাড়; বড়দের দেখতে auricle ওপরে-পেছনে টানতে হয়।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Tympanic membrane</h2>
+  <ul>
+   <li><b>আকার:</b> প্রায় ১০ মিমি, তেরছা; বাইরে-নিচে-সামনে মুখ।</li>
+   <li><b>অংশ:</b> ওপরে pars flaccida, বাকিটা pars tensa; মাঝে umbo; সামনে-নিচে cone of light।</li>
+   <li><b>স্তর:</b> skin, fibrous, mucosa।</li>
+   <li><b>Nerve:</b> বাইরে auriculotemporal আর vagus, ভেতরে glossopharyngeal।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-mid"><div class="wrap two">
+ <div>
+  <h2>Middle ear-এর ছয় দেয়াল</h2>
+  <ul>
+   <li><b>ছাদ:</b> tegmen tympani।</li>
+   <li><b>মেঝে:</b> jugular bulb।</li>
+   <li><b>সামনে:</b> internal carotid, auditory tube, tensor tympani-র নল।</li>
+   <li><b>পেছনে:</b> aditus to antrum, pyramid, facial nerve।</li>
+   <li><b>বাইরে:</b> tympanic membrane।</li>
+   <li><b>ভেতরে:</b> promontory, oval আর round window, facial canal, lateral semicircular canal-এর উঁচু অংশ।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Ossicle আর muscle</h2>
+  <ul>
+   <li><b>Malleus:</b> handle membrane-এ, মাথা epitympanic recess-এ।</li>
+   <li><b>Incus:</b> মাঝে; long process stapes-এ।</li>
+   <li><b>Stapes:</b> footplate oval window-এ।</li>
+   <li><b>Tensor tympani:</b> V3; malleus টানে।</li>
+   <li><b>Stapedius:</b> VII; stapes থামায়, অবশ হলে hyperacusis।</li>
+   <li><b>Auditory tube:</b> প্রায় ৩৬ মিমি; চাপ সমান রাখে।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-in"><div class="wrap two">
+ <div>
+  <h2>Inner ear</h2>
+  <ul>
+   <li><b>Bony labyrinth:</b> vestibule, তিন semicircular canal, cochlea; ভেতরে perilymph।</li>
+   <li><b>Membranous labyrinth:</b> utricle, saccule, semicircular duct, cochlear duct; ভেতরে endolymph।</li>
+   <li><b>Cochlea:</b> আড়াই থেকে পৌনে তিন পাক; modiolus IAM-এর দিকে।</li>
+   <li><b>Semicircular canal:</b> lateral অনুভূমিক, anterior আর posterior খাড়া; ঘোরানো গতি।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Facial nerve temporal হাড়ে</h2>
+  <ul>
+   <li><b>পথ:</b> IAM, labyrinthine অংশ, geniculate ganglion, tympanic অংশ (oval window-এর ওপরে), mastoid অংশ, stylomastoid foramen।</li>
+   <li><b>শাখা:</b> greater petrosal, nerve to stapedius, chorda tympani।</li>
+   <li><b>Chorda tympani:</b> membrane-এর ভেতর দিয়ে malleus আর incus-এর মাঝে; সামনের দুই-তৃতীয়াংশ জিহ্বার স্বাদ।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-app"><div class="wrap two">
+ <div>
+  <h2>Applied</h2>
+  <ul>
+   <li><b>Otitis media:</b> শিশুদের auditory tube ছোট, চওড়া, সমতল; ছড়াতে পারে mastoid, meninges, sigmoid sinus বা facial nerve-এ।</li>
+   <li><b>Myringotomy:</b> membrane-এর পেছনে-নিচে কাটা হয়, chorda আর ossicle থেকে দূরে।</li>
+   <li><b>Otosclerosis:</b> stapes আটকে conductive deafness।</li>
+   <li><b>Bell's palsy আর ক্ষতের জায়গা:</b> চোখের জল, hyperacusis আর স্বাদ দেখে বোঝা যায় nerve কোথায় আক্রান্ত।</li>
+   <li><b>Acoustic neuroma:</b> IAM-এ, এক কানে বধিরতা।</li>
+   <li><b>কানে আঙুল দিলে কাশি:</b> vagus-এর auricular শাখা।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Viva</h2>
+ <details><summary>Tympanic membrane-এর nerve supply?</summary><p>বাইরে auriculotemporal আর vagus-এর auricular শাখা, ভেতরে glossopharyngeal।</p></details>
+ <details><summary>Middle ear-এর ভেতরের দেয়ালে কী কী?</summary><p>Promontory, oval window, round window, facial canal, lateral semicircular canal-এর উঁচু অংশ।</p></details>
+ <details><summary>Chorda tympani-র পথ?</summary><p>Facial nerve-এর mastoid অংশ থেকে, membrane-এর ভেতর দিয়ে malleus আর incus-এর মাঝে, petrotympanic fissure দিয়ে lingual nerve-এ।</p></details>
+ <details><summary>শিশুদের otitis media বেশি কেন?</summary><p>Auditory tube ছোট, চওড়া আর প্রায় সমতল।</p></details>
+ <details><summary>Stapedius-এর nerve আর কাজ?</summary><p>Facial nerve; জোরে শব্দে stapes-এর কম্পন কমায়।</p></details>
+ <details><summary>কানের পরীক্ষায় auricle কোন দিকে টানা হয়?</summary><p>বড়দের ওপরে-পেছনে, শিশুদের নিচে-পেছনে।</p></details>
+ <details><summary>Cochlea কত পাক?</summary><p>আড়াই থেকে পৌনে তিন।</p></details>
+ <details><summary>Ramsay Hunt syndrome কী?</summary><p>Geniculate ganglion-এ herpes zoster: কানে ফোস্কা আর facial palsy।</p></details>
+ </div>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i>, Head &amp; Neck (খণ্ড ৩): ear অধ্যায়। নিজের ভাষায় লেখা; পৃষ্ঠা নম্বর মিলিয়ে নিতে হবে।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। Auricle আর খুলির হাড় স্ক্যানের। Tympanic membrane-এর জায়গা temporal হাড়ের ভেতরের আসল নল থেকে নেওয়া। Middle ear, ossicle, inner ear আর nerve-এর পথ স্ক্যানে নেই: সেখান থেকে বইয়ের মাপে বসানো, স্কিম্যাটিক।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

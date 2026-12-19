@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triangles of the neck 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Triangles of the neck <span style="font-weight:500;opacity:.8">· 3D অ্যাটলাস</span></h1>
+  <p class="lead">গলার anterior আর posterior triangle, তাদের ছয় ভাগ, সীমা আর মেঝের muscle, skin-এর নিচের vein আর cutaneous nerve, carotid sheath আর posterior triangle-এর nerve, vessel ও lymph node।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="tri" aria-pressed="true">Triangle</button>
+     <button class="btn" data-mode="big" aria-pressed="false">দুই বড় ভাগ</button>
+     <button class="btn" data-mode="mus" aria-pressed="false">সীমার muscle</button>
+     <button class="btn" data-mode="skin" aria-pressed="false">Skin-এর নিচে</button>
+     <button class="btn" data-mode="ant" aria-pressed="false">Anterior triangle-এ কী</button>
+     <button class="btn" data-mode="post" aria-pressed="false">Posterior triangle-এ কী</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="lat">ডান পাশ</button>
+     <button class="btn" data-view="latL">বাঁ পাশ</button>
+     <button class="btn" data-view="aobl">সামনে-ডানে</button>
+     <button class="btn" data-view="inf">নিচ থেকে (থুতনির নিচ)</button>
+     <button class="btn" data-view="pobl">পেছনে-ডানে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="bone"><i class="dot" style="background:#ece4d4"></i>হাড়, thyroid cartilage, trachea</label>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#b5654a"></i>Muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="plat"><i class="dot" style="background:#d68c6c"></i>Platysma</label>
+     <label class="tog"><input type="checkbox" data-layer="ctx"><i class="dot" style="background:#d99a8b"></i>Oesophagus</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>Artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>গভীর vein</label>
+     <label class="tog"><input type="checkbox" data-layer="sv"><i class="dot" style="background:#4a78e0"></i>External আর anterior jugular vein</label>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>Nerve</label>
+     <label class="tog"><input type="checkbox" data-layer="cut"><i class="dot" style="background:#ffd166"></i>Cervical plexus-এর cutaneous শাখা</label>
+     <label class="tog"><input type="checkbox" data-layer="node"><i class="dot" style="background:#90be6d"></i>Lymph node</label>
+     <label class="tog"><input type="checkbox" data-layer="gland"><i class="dot" style="background:#d4a5c9"></i>Submandibular gland</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-big">দুই বড় triangle</a><a href="#s-ant">Anterior triangle</a><a href="#s-post">Posterior triangle</a><a href="#s-app">Applied ও viva</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-big"><div class="wrap two">
+ <div>
+  <h2>দুই বড় triangle</h2>
+  <ul>
+   <li><b>Sternocleidomastoid:</b> গলার পাশকে সামনের (anterior) আর পেছনের (posterior) triangle-এ ভাগ করে।</li>
+   <li><b>Anterior triangle:</b> সামনে মাঝরেখা, পেছনে SCM-এর anterior border, ওপরে (base) mandible-এর নিচের কিনারা আর তা থেকে mastoid পর্যন্ত রেখা; apex নিচে jugular notch-এ।</li>
+   <li><b>Posterior triangle:</b> সামনে SCM-এর posterior border, পেছনে trapezius-এর anterior border, নিচে (base) clavicle-এর মাঝের এক-তৃতীয়াংশ; apex ওপরে superior nuchal line-এ।</li>
+   <li><b>ছাদ:</b> দুটোরই skin, superficial fascia (platysma, superficial vein, cutaneous nerve) আর investing layer of deep cervical fascia।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>ছোট ভাগ</h2>
+  <ul>
+   <li><b>Anterior triangle-এর চার ভাগ:</b> digastric-এর দুই belly আর omohyoid-এর superior belly দিয়ে: submental (মাঝে একটা), digastric (submandibular), carotid, muscular।</li>
+   <li><b>Posterior triangle-এর দুই ভাগ:</b> omohyoid-এর inferior belly দিয়ে: ওপরে বড় occipital, নিচে ছোট supraclavicular (subclavian)।</li>
+   <li><b>Posterior triangle-এর মেঝে:</b> ওপর থেকে নিচে semispinalis capitis, splenius capitis, levator scapulae, scalenus posterior, scalenus medius; সব prevertebral fascia-য় ঢাকা।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-ant"><div class="wrap two">
+ <div>
+  <h2>Anterior triangle-এর ভাগগুলো</h2>
+  <ul>
+   <li><b>Submental:</b> দুই anterior belly আর hyoid-এর body; মেঝে mylohyoid। ভেতরে submental node, anterior jugular vein-এর শুরু।</li>
+   <li><b>Digastric:</b> mandible-এর কিনারা আর দুই belly; মেঝে mylohyoid আর hyoglossus। ভেতরে submandibular gland, node, facial artery ও vein, hypoglossal nerve, nerve to mylohyoid।</li>
+   <li><b>Carotid:</b> SCM, posterior belly আর omohyoid-এর superior belly। ভেতরে common carotid-এর ভাগ, external carotid-এর শাখা, IJV, vagus, superior laryngeal, hypoglossal, ansa-র superior root, accessory, sympathetic chain, deep cervical node।</li>
+   <li><b>Muscular:</b> মাঝরেখা, omohyoid-এর superior belly আর SCM; ভেতরে infrahyoid muscle, তার নিচে thyroid gland, larynx, trachea, oesophagus।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Carotid sheath</h2>
+  <ul>
+   <li><b>কী:</b> deep cervical fascia-র ঘন অংশ, খুলির নিচ থেকে arch of aorta পর্যন্ত।</li>
+   <li><b>ভেতরে:</b> common আর internal carotid (ভেতরে), internal jugular vein (বাইরে), vagus (দুইয়ের মাঝে পেছনে)।</li>
+   <li><b>সামনে:</b> ansa cervicalis (sheath-এর গায়ে বা ভেতরে)। <b>পেছনে:</b> sympathetic chain, sheath-এর বাইরে prevertebral fascia-র ওপর।</li>
+   <li><b>Carotid ভাগ:</b> thyroid cartilage-এর ওপরের কিনারায় (C3–C4); সেখানে carotid sinus আর carotid body।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-post"><div class="wrap two">
+ <div>
+  <h2>Posterior triangle-এর ভেতরে</h2>
+  <ul>
+   <li><b>Nerve:</b> accessory (spinal অংশ), cervical plexus-এর cutaneous শাখা (lesser occipital, great auricular, transverse cervical, supraclavicular), brachial plexus-এর trunk, suprascapular nerve, phrenic (scalenus anterior-এর ওপর, triangle-এর একেবারে সামনের কিনারায়)।</li>
+   <li><b>Artery:</b> subclavian-এর তৃতীয় অংশ, transverse cervical, suprascapular, occipital (apex-এ)।</li>
+   <li><b>Vein:</b> external jugular-এর শেষ অংশ, subclavian vein (প্রায়ই clavicle-এর পেছনে)।</li>
+   <li><b>Lymph node:</b> occipital আর supraclavicular।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Superficial জিনিস</h2>
+  <ul>
+   <li><b>Platysma:</b> superficial fascia-র ভেতরের পাতলা muscle; nerve facial-এর cervical শাখা।</li>
+   <li><b>External jugular vein:</b> angle of mandible-এর নিচে শুরু, SCM-এর ওপর দিয়ে তেরছা, clavicle-এর প্রায় ২.৫ সেমি ওপরে deep fascia ফুঁড়ে subclavian vein-এ।</li>
+   <li><b>Anterior jugular vein:</b> মাঝরেখার কাছে নেমে jugular arch, তারপর SCM-এর গভীর দিয়ে EJV-তে।</li>
+   <li><b>Erb's point:</b> SCM-এর posterior border-এর মাঝামাঝি; চার cutaneous nerve এখান দিয়ে বের হয়।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-app"><div class="wrap two">
+ <div>
+  <h2>Applied</h2>
+  <ul>
+   <li><b>Accessory nerve-এ আঘাত:</b> posterior triangle-এ খুব superficial, তাই lymph node biopsy-তে কাটা পড়ে: trapezius পক্ষাঘাত, কাঁধ ঝুলে পড়ে।</li>
+   <li><b>EJV কাটা:</b> deep fascia-র সাথে আটকে থাকে, চুপসে যায় না: বাতাস ঢুকে air embolism।</li>
+   <li><b>Carotid pulse আর carotid sinus massage:</b> carotid triangle-এ, thyroid cartilage-এর ওপরের কিনারার সমান উঁচুতে।</li>
+   <li><b>Supraclavicular brachial plexus block:</b> clavicle-এর মাঝের ঠিক ওপরে; subclavian artery-র নাড়ি দেখে।</li>
+   <li><b>Subclavian artery চেপে ধরা:</b> supraclavicular triangle-এ প্রথম rib-এর ওপর, নিচে আর পেছনে চাপ দিয়ে।</li>
+   <li><b>Virchow's node:</b> বাঁ supraclavicular node বড় হলে পেটের ক্যান্সার খোঁজা হয় (Troisier's sign)।</li>
+   <li><b>Cervical rib:</b> lower trunk আর subclavian artery-তে চাপ (thoracic outlet syndrome)।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Viva</h2>
+ <details><summary>Anterior triangle-এর সীমা বলো।</summary><p>সামনে মাঝরেখা, পেছনে SCM-এর anterior border, ওপরে mandible-এর নিচের কিনারা আর mastoid পর্যন্ত রেখা; apex jugular notch-এ।</p></details>
+ <details><summary>Posterior triangle-এর মেঝেতে কোন muscle?</summary><p>Semispinalis capitis, splenius capitis, levator scapulae, scalenus posterior, scalenus medius।</p></details>
+ <details><summary>Posterior triangle-এর সবচেয়ে গুরুত্বপূর্ণ জিনিস কী, কেন?</summary><p>Accessory nerve; ছাদের ঠিক নিচে superficial, তাই অপারেশনে সহজে কাটা পড়ে।</p></details>
+ <details><summary>Carotid triangle-এ কী কী আছে?</summary><p>Common carotid-এর ভাগ, external carotid-এর শাখা, IJV, vagus, superior laryngeal, hypoglossal, ansa-র superior root, accessory, sympathetic chain, node।</p></details>
+ <details><summary>Omohyoid কোন triangle ভাগ করে?</summary><p>Superior belly carotid আর muscular, inferior belly occipital আর supraclavicular।</p></details>
+ <details><summary>Erb's point কোথায়, কী বের হয়?</summary><p>SCM-এর posterior border-এর মাঝামাঝি; lesser occipital, great auricular, transverse cervical, supraclavicular।</p></details>
+ <details><summary>EJV কাটলে বিপদ কী?</summary><p>Deep fascia-র সাথে আটকে থাকে বলে খোলা থাকে, air embolism।</p></details>
+ <details><summary>Phrenic nerve কোথায় খুঁজবে?</summary><p>Scalenus anterior-এর সামনে, prevertebral fascia-র নিচে, বাইরে থেকে ভেতরে নামে।</p></details>
+ </div>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i>, Head &amp; Neck (খণ্ড ৩): side of the neck, anterior আর posterior triangle অধ্যায়। নিজের ভাষায় লেখা; পৃষ্ঠা নম্বর মিলিয়ে নিতে হবে।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। Muscle, হাড়, thyroid cartilage, trachea, oesophagus, common carotid আর subclavian artery, internal jugular, subclavian আর brachiocephalic vein স্ক্যানের। গলার skin স্ক্যানে ব্যবহারযোগ্য ছিল না: নিচের আসল muscle আর হাড় ঘিরে নতুন খোলস বানানো, triangle-এর সীমা আসল muscle-এর কিনারা থেকে টানা। ওপরের carotid, শাখা, nerve, superficial vein, cutaneous nerve-এর পথ স্কিম্যাটিক; lymph node আর submandibular gland-এর জায়গা আনুমানিক।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

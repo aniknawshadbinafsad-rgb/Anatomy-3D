@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sphenoid bone 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Sphenoid bone <span style="font-weight:500;opacity:.8">· প্রজাপতি আকারের হাড়</span></h1>
+  <p class="lead">আসল মানুষের স্ক্যান থেকে নেওয়া sphenoid bone, সাথে আসল pterygoid muscle, temporalis আর পাশের হাড়। জোড়ার তল পাশের ১২টা হাড় থেকে মেপে রং করা। লেখা A.K. Datta (Head &amp; Neck) অনুযায়ী।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="true">অংশ</button>
+     <button class="btn" data-mode="lm" aria-pressed="false">landmark</button>
+     <button class="btn" data-mode="att" aria-pressed="false">muscle</button>
+     <button class="btn" data-mode="art" aria-pressed="false">জোড়া</button>
+     <button class="btn" data-mode="rel" aria-pressed="false">আশেপাশে</button>
+     <button class="btn" data-mode="nv" aria-pressed="false">nerve ও নালী</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="post">পেছনে</button>
+     <button class="btn" data-view="lat">বাইরে থেকে</button>
+     <button class="btn" data-view="med">ভেতর থেকে</button>
+     <button class="btn" data-view="sup">উপর থেকে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>nerve (স্কিম্যাটিক)</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>vein ও sinus</label>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#d1495b"></i>muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="vert"><i class="dot" style="background:#d9d0bd"></i>পাশের হাড়</label>
+     <label class="tog"><input type="checkbox" data-layer="skull"><i class="dot" style="background:#e8e0cc"></i>খুলির বাকি হাড়</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-gen">সাধারণ</a><a href="#s-feat">বৈশিষ্ট্য</a><a href="#s-art">জোড়া ও muscle</a><a href="#s-dev">clinical</a><a href="#s-viva">ভাইভা</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-gen"><div class="wrap two">
+ <div>
+  <h2>সাধারণ</h2>
+  <ul>
+   <li>খুলির base-এর মাঝে unpaired হাড়, সামনের আর পেছনের হাড়ের মাঝে কীলকের মতো বসা।</li>
+   <li>জোড়া ১২টা হাড়ের সাথে: চারটা একা (frontal, occipital, ethmoid, vomer) আর আটটা জোড়া (parietal, temporal, palatine, zygomatic)। অনেকের maxilla-র সাথেও ছোঁয়া।</li>
+   <li>Anterior, middle আর posterior তিন cranial fossa-তেই এর অংশ আছে।</li>
+  </ul>
+  <p class="ref">Datta, Head &amp; Neck: osteology (পৃষ্ঠা নম্বর মেলানো বাকি)</p>
+ </div>
+ <div>
+  <h2>অংশ</h2>
+  <ul>
+   <li><b>Body:</b> মাঝের ঘনক আকার অংশ, ভেতরে দুই sphenoid sinus (sphenoethmoidal recess-এ খোলে)। উপরে sella turcica (pituitary gland), সামনে tuberculum sellae, পেছনে dorsum sellae; পাশে carotid sulcus (internal carotid artery, cavernous sinus)। সামনে-নিচে rostrum (vomer-এর সাথে)।</li>
+   <li><b>Lesser wing:</b> Body-র সামনে-উপর থেকে দুই পাশে পাতলা ত্রিভুজ। পেছনের কিনারা anterior আর middle cranial fossa-র সীমা; ভেতরের ডগা anterior clinoid process। গোড়ার দুই মূলের মাঝে optic canal। নিচে greater wing-এর সাথে superior orbital fissure।</li>
+   <li><b>Greater wing:</b> Body-র পাশ থেকে বাইরে-উপরে। চার পৃষ্ঠ: cerebral (middle cranial fossa), temporal (temporal fossa), infratemporal (infratemporal crest-এর নিচে), orbital (orbit-এর বাইরের দেয়াল)। গোড়ায় foramen rotundum, ovale, spinosum; পেছনের কোণে spine।</li>
+   <li><b>Pterygoid process:</b> Body আর greater wing-এর সংযোগ থেকে নিচে নামা দুই প্লেট: lateral (চওড়া) আর medial (সরু, নিচে hamulus)। মাঝে pterygoid fossa; গোড়ায় pterygoid canal। নিচে দুই প্লেটের ফাঁকে palatine-এর pyramidal process।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-feat"><div class="wrap two">
+ <div>
+  <h2>ছিদ্র আর কী যায়</h2>
+  <ul>
+   <li><b>Optic canal</b> (lesser wing-এর গোড়ায়): optic nerve, ophthalmic artery।</li>
+   <li><b>Superior orbital fissure</b> (lesser আর greater wing-এর মাঝে): III, IV, VI nerve; ophthalmic nerve-এর lacrimal, frontal, nasociliary শাখা; superior ophthalmic vein।</li>
+   <li><b>Foramen rotundum:</b> maxillary nerve (V2)।</li>
+   <li><b>Foramen ovale:</b> mandibular nerve (V3), accessory meningeal artery, lesser petrosal nerve, emissary vein।</li>
+   <li><b>Foramen spinosum:</b> middle meningeal artery, V3-এর meningeal শাখা।</li>
+   <li><b>Pterygoid canal:</b> nerve of pterygoid canal (Vidian nerve) আর vessels।</li>
+  </ul>
+  <p class="note">3D-তে মার্ক শুধু foramen ovale-এর; বাকি ছিদ্র স্ক্যানের রেজোলিউশনে নেই।</p>
+ </div>
+ <div>
+  <h2>হাড়টা ঠিকভাবে ধরা</h2>
+  <ul>
+   <li>Body মাঝে, sella উপরে মুখ করা।</li>
+   <li>Lesser wing সামনে-উপরে, greater wing দুই পাশে, pterygoid process নিচে নামানো।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-art"><div class="wrap two">
+ <div>
+  <h2>জোড়া</h2>
+  <table class="cmp"><thead><tr><th>জোড়া</th><th>কোথায়</th></tr></thead><tbody><tr><td>Sphenofrontal suture</td><td>Sphenoid-এর greater আর lesser wing frontal-এর সাথে (pterion-এর সামনের অংশ আর anterior cranial fossa-র পেছনে)।</td></tr><tr><td>Sphenoparietal suture</td><td>Greater wing-এর ডগা আর parietal-এর sphenoidal angle; pterion-এর মাঝের অনুভূমিক রেখা।</td></tr><tr><td>Spheno-occipital জোড়া (synchondrosis)</td><td>Sphenoid-এর body আর occipital-এর basilar অংশ; hyaline cartilage-এর জোড়া, ২৫ বছরের মধ্যে হাড় হয়ে মেশে।</td></tr><tr><td>Sphenosquamosal suture</td><td>Greater wing-এর পেছনের কিনারা আর temporal-এর squamous অংশ।</td></tr><tr><td>Sphenoethmoidal suture</td><td>Ethmoid-এর পেছনের কিনারা আর sphenoid-এর body (cribriform plate-এর পেছনে, orbit-এর ভেতরের দেয়ালে)।</td></tr><tr><td>Sphenomaxillary জোড়া</td><td>স্থির জোড়া নয়: অনেকের maxilla-র পেছনের পৃষ্ঠ lateral pterygoid plate-এর সামনের কিনারা ছোঁয়, অনেকের মাঝে palatine-এর pyramidal process থাকে।</td></tr><tr><td>Sphenozygomatic suture</td><td>Zygomatic-এর frontal process-এর পেছনের কিনারা আর greater wing (orbit-এর বাইরের দেয়ালে)।</td></tr><tr><td>Sphenopalatine জোড়া</td><td>Palatine-এর sphenoidal process sphenoid-এর body-র নিচে; perpendicular plate-এর পেছনের কিনারা medial pterygoid plate-এর সাথে; pyramidal process দুই pterygoid plate-এর ফাঁকে।</td></tr><tr><td>Sphenovomerine জোড়া (schindylesis)</td><td>Vomer-এর দুই ala-র মাঝের খাঁজে sphenoid-এর rostrum ঢোকে: খাঁজে-কিনারা ধরনের (schindylesis) জোড়া।</td></tr></tbody></table>
+ </div>
+ <div>
+  <h2>muscle-এর attachment</h2>
+  <table class="cmp"><thead><tr><th>muscle</th><th>কোথায়</th></tr></thead><tbody id="tbl-att"></tbody></table>
+  <p class="note">স্ক্যানে নেই: tensor veli palatini (scaphoid fossa আর spine), superior constrictor (medial plate আর hamulus), চোখের চার rectus (optic canal ঘিরে common tendinous ring), levator palpebrae superioris আর superior oblique (lesser wing-এ optic canal-এর উপরে)।</p>
+ </div>
+</div></section>
+<section class="band sec" id="s-dev"><div class="wrap two">
+ <div>
+  <h2>Development আর ossification</h2>
+  <ul>
+   <li>মিশ্র ossification: body, lesser wing আর medial pterygoid plate-এর বেশিরভাগ cartilage-এ; greater wing-এর বাইরের অংশ আর lateral pterygoid plate membrane-এ।</li>
+   <li>দুই ভাগ: presphenoid (সামনে, lesser wing সহ) আর postsphenoid (পেছনে, greater wing আর pterygoid সহ); জন্মের আগে বা ঠিক পরে মেশে।</li>
+   <li>Sphenoid sinus ৩ বছরের পরে বাড়ে; spheno-occipital synchondrosis ২৫ বছরে মেশে।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>clinical</h2>
+  <ul>
+   <li><b>Pituitary tumour:</b> sella বড় হয়; উপরে optic chiasma চাপে, bitemporal hemianopia (দুই পাশের বাইরের দৃষ্টি হারানো)।</li>
+   <li><b>Trans-sphenoidal surgery:</b> নাক দিয়ে sphenoid sinus হয়ে pituitary-তে পৌঁছানো।</li>
+   <li><b>Middle cranial fossa fracture:</b> sphenoid sinus ভেঙে নাক দিয়ে রক্ত বা CSF।</li>
+   <li><b>Cavernous sinus thrombosis:</b> body-র দুই পাশে cavernous sinus; ভেতরের III, IV, V1, V2, VI nerve আর internal carotid artery আক্রান্ত।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-viva"><div class="wrap">
+<h2>ভাইভায় যা জিজ্ঞেস করে</h2>
+ <details><summary>Sphenoid-এর অংশ কী কী?</summary><p>Body, দুই lesser wing, দুই greater wing, দুই pterygoid process।</p></details>
+ <details><summary>Superior orbital fissure দিয়ে কী যায়?</summary><p>Oculomotor, trochlear, abducent nerve; ophthalmic nerve-এর lacrimal, frontal, nasociliary শাখা; superior ophthalmic vein।</p></details>
+ <details><summary>Greater wing-এর তিন ছিদ্র আর কী যায়?</summary><p>Rotundum: V2; ovale: V3, accessory meningeal artery, lesser petrosal nerve; spinosum: middle meningeal artery।</p></details>
+ <details><summary>Sella turcica-য় কী থাকে?</summary><p>Pituitary gland।</p></details>
+ <details><summary>Pterygoid hamulus-এর চারপাশে কী ঘোরে?</summary><p>Tensor veli palatini-র tendon।</p></details>
+ <details><summary>Sphenoid কয়টা হাড়ের সাথে জোড়া?</summary><p>১২টা: frontal, occipital, ethmoid, vomer, দুই parietal, দুই temporal, দুই palatine, দুই zygomatic।</p></details>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i> (Head &amp; Neck), Osteology। এই খণ্ডের পৃষ্ঠা নম্বর এখনো মেলানো হয়নি, বইয়ের সাথে মিলিয়ে নিন।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। হাড়, landmark, বড় ছিদ্র আর জোড়ার তল মেশ থেকে মাপা। muscle-এর attachment: স্ক্যানের muscle যেখানে হাড় ছোঁয়, বইয়ে বলা হাড়ের ভেতরে। ছোট ছিদ্র, nerve আর ছোট রক্তনালী স্ক্যানে নেই, সেগুলো শুধু লেখায়।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

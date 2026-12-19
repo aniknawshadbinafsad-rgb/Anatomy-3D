@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Larynx 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Larynx <span style="font-weight:500;opacity:.8">· 3D অ্যাটলাস</span></h1>
+  <p class="lead">Larynx-এর cartilage, membrane, vocal আর vestibular fold, rima glottidis, intrinsic muscle-এর কাজ, laryngeal nerve আর artery।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="true">Cartilage</button>
+     <button class="btn" data-mode="inner" aria-pressed="false">ভেতর (fold)</button>
+     <button class="btn" data-mode="mus" aria-pressed="false">Intrinsic muscle</button>
+     <button class="btn" data-mode="nerve" aria-pressed="false">Nerve ও রক্ত</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="lat">ডান পাশ</button>
+     <button class="btn" data-view="post">পেছন থেকে</button>
+     <button class="btn" data-view="pobl">পেছনে-ডানে</button>
+     <button class="btn" data-view="sup">ওপর থেকে</button>
+     <button class="btn" data-view="aobl">সামনে-ডানে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="bone"><i class="dot" style="background:#ece4d4"></i>Hyoid, vertebra, trachea</label>
+     <label class="tog"><input type="checkbox" data-layer="memb"><i class="dot" style="background:#d8d2c0"></i>Membrane</label>
+     <label class="tog"><input type="checkbox" data-layer="fold"><i class="dot" style="background:#f8f4ec"></i>Vocal, vestibular, aryepiglottic fold</label>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#c1121f"></i>Intrinsic muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>Nerve</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>Artery</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-cart">Cartilage ও membrane</a><a href="#s-mus">Muscle ও nerve</a><a href="#s-app">Applied ও viva</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-cart"><div class="wrap two">
+ <div>
+  <h2>Cartilage</h2>
+  <ul>
+   <li><b>Thyroid:</b> দুই lamina, laryngeal prominence, notch, oblique line, superior আর inferior horn।</li>
+   <li><b>Cricoid:</b> একমাত্র পুরো আংটি; সামনে arch, পেছনে lamina; C6।</li>
+   <li><b>Arytenoid:</b> vocal process, muscular process, apex।</li>
+   <li><b>Epiglottis:</b> পাতার মতো elastic cartilage; গেলার সময় inlet ঢাকে।</li>
+   <li><b>ছোট জোড়া:</b> corniculate (arytenoid-এর apex-এ), cuneiform (aryepiglottic fold-এ)।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Membrane আর ভেতরের ভাগ</h2>
+  <ul>
+   <li><b>Thyrohyoid membrane:</b> internal laryngeal nerve আর superior laryngeal artery ফুঁড়ে।</li>
+   <li><b>Quadrangular membrane:</b> নিচের কিনারা vestibular ligament।</li>
+   <li><b>Cricothyroid membrane (conus elasticus):</b> ওপরের কিনারা vocal ligament; সামনে median cricothyroid ligament।</li>
+   <li><b>ভাগ:</b> vestibule, ventricle-সহ মাঝের ভাগ, infraglottic ভাগ।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-mus"><div class="wrap two">
+ <div>
+  <h2>Intrinsic muscle</h2>
+  <ul>
+   <li><b>Abductor:</b> posterior cricoarytenoid (একমাত্র)।</li>
+   <li><b>Adductor:</b> lateral cricoarytenoid, transverse আর oblique arytenoid।</li>
+   <li><b>টানটান:</b> cricothyroid। <b>ঢিলা:</b> thyroarytenoid, vocalis।</li>
+   <li><b>Inlet বন্ধ:</b> oblique arytenoid, aryepiglotticus।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Nerve, রক্ত, lymph</h2>
+  <ul>
+   <li><b>Motor:</b> cricothyroid external laryngeal; বাকি সব recurrent laryngeal।</li>
+   <li><b>Sensory:</b> vocal fold-এর ওপরে internal laryngeal, নিচে recurrent laryngeal।</li>
+   <li><b>Artery:</b> superior laryngeal (superior thyroid থেকে), inferior laryngeal (inferior thyroid থেকে)।</li>
+   <li><b>Lymph:</b> vocal fold-এ নেই; ওপরে upper deep cervical, নিচে prelaryngeal আর pretracheal।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-app"><div class="wrap two">
+ <div>
+  <h2>Applied</h2>
+  <ul>
+   <li><b>Recurrent laryngeal palsy:</b> এক পাশে hoarseness, দুই পাশে stridor।</li>
+   <li><b>External laryngeal palsy:</b> উঁচু সুর হয় না।</li>
+   <li><b>Cricothyrotomy:</b> median cricothyroid ligament দিয়ে জরুরি শ্বাসপথ।</li>
+   <li><b>Laryngeal oedema:</b> vestibular fold আর aryepiglottic fold-এর ঢিলা submucosa-য়; vocal fold-এ নয়।</li>
+   <li><b>Vocal fold-এর cancer:</b> lymph নেই, দেরিতে ছড়ায়, ফল ভালো।</li>
+   <li><b>Foreign body:</b> ডান principal bronchus বেশি সোজা, সেখানে যায়।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Viva</h2>
+ <details><summary>Larynx-এর একমাত্র abductor?</summary><p>Posterior cricoarytenoid।</p></details>
+ <details><summary>কোন intrinsic muscle-এর nerve external laryngeal?</summary><p>Cricothyroid।</p></details>
+ <details><summary>Vocal fold সাদা দেখায় কেন?</summary><p>Stratified squamous epithelium, শক্ত লাগানো, রক্তনালী কম।</p></details>
+ <details><summary>Internal laryngeal nerve কোথা দিয়ে ঢোকে?</summary><p>Thyrohyoid membrane ফুঁড়ে, superior laryngeal artery-র সাথে।</p></details>
+ <details><summary>Rima glottidis-এর দুই অংশ?</summary><p>সামনে intermembranous, পেছনে intercartilaginous।</p></details>
+ <details><summary>Cricothyrotomy কোথায় করা হয়?</summary><p>Median cricothyroid ligament-এ।</p></details>
+ <details><summary>Laryngeal oedema vocal fold-এ হয় না কেন?</summary><p>Vocal fold-এর mucosa শক্ত লাগানো, ঢিলা submucosa নেই।</p></details>
+ <details><summary>একমাত্র জোড়াহীন intrinsic muscle?</summary><p>Transverse arytenoid।</p></details>
+ </div>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i>, Head &amp; Neck (খণ্ড ৩): larynx অধ্যায়। নিজের ভাষায় লেখা; পৃষ্ঠা নম্বর মিলিয়ে নিতে হবে।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। Thyroid cartilage, hyoid, vertebra আর trachea স্ক্যানের। Cricoid, arytenoid, epiglottis, fold, membrane আর intrinsic muscle স্ক্যানে নেই: আসল thyroid cartilage আর trachea-র জায়গা ধরে বইয়ের মাপে বানানো। Nerve আর artery-র পথ স্কিম্যাটিক।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

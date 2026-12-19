@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ethmoid bone 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Ethmoid bone <span style="font-weight:500;opacity:.8">· চালুনির মতো হাড়</span></h1>
+  <p class="lead">আসল মানুষের স্ক্যান থেকে নেওয়া ethmoid bone, সাথে পাশের আসল হাড়। জোড়ার তল পাশের হাড় থেকে মেপে রং করা। লেখা A.K. Datta (Head &amp; Neck) অনুযায়ী।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="true">অংশ</button>
+     <button class="btn" data-mode="lm" aria-pressed="false">landmark</button>
+     <button class="btn" data-mode="art" aria-pressed="false">জোড়া</button>
+     <button class="btn" data-mode="rel" aria-pressed="false">আশেপাশে</button>
+     <button class="btn" data-mode="nv" aria-pressed="false">nerve ও নালী</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="post">পেছনে</button>
+     <button class="btn" data-view="lat">বাইরে থেকে</button>
+     <button class="btn" data-view="med">ভেতর থেকে</button>
+     <button class="btn" data-view="sup">উপর থেকে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>nerve (স্কিম্যাটিক)</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>vein ও sinus</label>
+     <label class="tog"><input type="checkbox" data-layer="vert"><i class="dot" style="background:#d9d0bd"></i>পাশের হাড়</label>
+     <label class="tog"><input type="checkbox" data-layer="skull"><i class="dot" style="background:#e8e0cc"></i>খুলির বাকি হাড়</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-gen">সাধারণ</a><a href="#s-feat">বৈশিষ্ট্য</a><a href="#s-art">জোড়া ও muscle</a><a href="#s-dev">clinical</a><a href="#s-viva">ভাইভা</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-gen"><div class="wrap two">
+ <div>
+  <h2>সাধারণ</h2>
+  <ul>
+   <li>দুই orbit-এর মাঝে, nasal cavity-র উপরে unpaired হাড়। হালকা আর ফাঁপা (air cells)।</li>
+   <li>চার অংশ: cribriform plate, crista galli সহ perpendicular plate, দুই labyrinth।</li>
+   <li>জোড়া: frontal, sphenoid, দুই nasal, দুই maxilla, দুই lacrimal, দুই palatine, দুই inferior concha, vomer।</li>
+  </ul>
+  <p class="ref">Datta, Head &amp; Neck: osteology (পৃষ্ঠা নম্বর মেলানো বাকি)</p>
+ </div>
+ <div>
+  <h2>অংশ</h2>
+  <ul>
+   <li><b>Cribriform plate:</b> আড়াআড়ি ছিদ্রওয়ালা প্লেট, nasal cavity-র ছাদ, frontal-এর ethmoidal notch-এ বসে। ছিদ্র দিয়ে olfactory nerve-এর তন্তু; সামনে-পাশে anterior ethmoidal nerve ও vessels-এর ফাটল।</li>
+   <li><b>Crista galli:</b> Cribriform plate-এর মাঝ থেকে উপরে ত্রিকোণ খাড়া পাত; falx cerebri-র সামনের প্রান্ত লাগে। সামনে foramen caecum।</li>
+   <li><b>Perpendicular plate:</b> Cribriform plate থেকে নিচে মধ্যরেখার পাতলা প্লেট, nasal septum-এর উপরের অংশ। সামনে frontal-এর nasal spine আর nasal হাড়, নিচে vomer আর septal cartilage, পেছনে sphenoid-এর crest।</li>
+   <li><b>Labyrinth (lateral mass):</b> দুই পাশে পাতলা দেয়ালের বাক্স, ভেতরে ethmoidal air cells (anterior, middle, posterior)। ভেতরের পৃষ্ঠ nasal cavity-র পাশের দেয়ালের উপরের অংশ: superior আর middle concha, মাঝে superior meatus। নিচে uncinate process আর bulla ethmoidalis।</li>
+   <li><b>Orbital plate (lamina papyracea):</b> Labyrinth-এর বাইরের কাগজের মতো পাতলা দেয়াল, orbit-এর ভেতরের দেয়ালের বেশিরভাগ। উপরের কিনারায় anterior আর posterior ethmoidal foramen (frontal-এর সাথে)।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-feat"><div class="wrap two">
+ <div>
+  <h2>Nasal cavity-র পাশের দেয়ালে</h2>
+  <ul>
+   <li><b>Superior concha</b> আর <b>middle concha</b> ethmoid-এর অংশ; inferior concha আলাদা হাড়।</li>
+   <li><b>Bulla ethmoidalis:</b> middle meatus-এ বড় air cell-এর ঢিবি (middle ethmoidal cells খোলে)।</li>
+   <li><b>Uncinate process:</b> বাঁকা পাত, bulla-র নিচে hiatus semilunaris তৈরি করে (maxillary sinus খোলে); নিচে inferior concha-র ethmoidal process ছোঁয়।</li>
+  </ul>
+  <p class="note">Uncinate process আর bulla স্ক্যানে আলাদা করে বোঝা যায় না, শুধু লেখায়।</p>
+ </div>
+ <div>
+  <h2>হাড়টা ঠিকভাবে ধরা</h2>
+  <ul>
+   <li>Crista galli উপরে, perpendicular plate নিচে মধ্যরেখায়।</li>
+   <li>Orbital plate দুই পাশে বাইরে মুখ করা; concha ভেতরে-নিচে।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-art"><div class="wrap two">
+ <div>
+  <h2>জোড়া</h2>
+  <table class="cmp"><thead><tr><th>জোড়া</th><th>কোথায়</th></tr></thead><tbody><tr><td>Frontoethmoidal suture</td><td>Ethmoid-এর cribriform plate frontal-এর ethmoidal notch-এ বসে; orbit-এর ভেতরের দেয়ালেও (এখানে anterior আর posterior ethmoidal foramen)।</td></tr><tr><td>Sphenoethmoidal suture</td><td>Ethmoid-এর পেছনের কিনারা আর sphenoid-এর body (cribriform plate-এর পেছনে, orbit-এর ভেতরের দেয়ালে)।</td></tr><tr><td>Ethmoidomaxillary suture</td><td>Ethmoid-এর orbital plate আর maxilla-র orbital surface (orbit-এর ভেতরের দেয়াল-মেঝের কোণ); আর nasal cavity-র পাশের দেয়ালে labyrinth আর maxilla।</td></tr><tr><td>Ethmoidolacrimal suture</td><td>Lacrimal-এর পেছনের কিনারা আর ethmoid-এর orbital plate (orbit-এর ভেতরের দেয়ালে)।</td></tr><tr><td>Ethmoid-palatine জোড়া</td><td>Palatine-এর orbital process আর ethmoid-এর labyrinth; perpendicular plate-এর ethmoidal crest-এ middle concha।</td></tr><tr><td>Concha-ethmoid জোড়া</td><td>Inferior concha-র ethmoidal process ethmoid-এর uncinate process-এর সাথে।</td></tr><tr><td>Ethmoid-vomer জোড়া</td><td>Vomer-এর উপরের-সামনের কিনারা আর ethmoid-এর perpendicular plate (nasal septum-এ)।</td></tr></tbody></table>
+  <p class="note">বইয়ে আছে কিন্তু এই স্ক্যানে ছোঁয়া পাওয়া যায়নি, তাই রং নেই: Nasal bone।</p>
+ </div>
+ <div>
+  <h2>muscle</h2>
+  <p>Ethmoid-এ কোনো muscle লাগে না। Falx cerebri crista galli-তে লাগে।</p>
+ </div>
+</div></section>
+<section class="band sec" id="s-dev"><div class="wrap two">
+ <div>
+  <h2>Development আর ossification</h2>
+  <ul>
+   <li>Cartilage-এ ossification (nasal capsule থেকে)।</li>
+   <li>Labyrinth-এ জন্মের আগে; perpendicular plate আর crista galli প্রথম বছরে; সব ৩ বছরে মেশে।</li>
+   <li>Ethmoidal air cells জন্মের সময়ই আছে।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>clinical</h2>
+  <ul>
+   <li><b>Cribriform plate fracture:</b> CSF rhinorrhoea, গন্ধ না পাওয়া (anosmia), meningitis-এর ঝুঁকি।</li>
+   <li><b>Ethmoid sinusitis:</b> lamina papyracea পাতলা বলে orbit-এ ছড়ায় (orbital cellulitis), ছোটদের বেশি।</li>
+   <li><b>Nasal polyp</b> প্রায়ই ethmoidal air cell থেকে।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-viva"><div class="wrap">
+<h2>ভাইভায় যা জিজ্ঞেস করে</h2>
+ <details><summary>Ethmoid-এর অংশ কী কী?</summary><p>Cribriform plate, perpendicular plate, দুই labyrinth (crista galli সহ)।</p></details>
+ <details><summary>Cribriform plate দিয়ে কী যায়?</summary><p>Olfactory nerve-এর তন্তু, anterior ethmoidal nerve ও vessels।</p></details>
+ <details><summary>Lamina papyracea কোথায়, এর গুরুত্ব?</summary><p>Orbit-এর ভেতরের দেয়াল; পাতলা বলে ethmoid-এর সংক্রমণ orbit-এ যায়।</p></details>
+ <details><summary>কোন concha ethmoid-এর অংশ?</summary><p>Superior আর middle; inferior আলাদা হাড়।</p></details>
+ <details><summary>Nasal septum কোন কোন হাড়ে গড়া?</summary><p>হাড়ের অংশ: ethmoid-এর perpendicular plate আর vomer; সামনে septal cartilage।</p></details>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i> (Head &amp; Neck), Osteology। এই খণ্ডের পৃষ্ঠা নম্বর এখনো মেলানো হয়নি, বইয়ের সাথে মিলিয়ে নিন।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। হাড়, landmark, বড় ছিদ্র আর জোড়ার তল মেশ থেকে মাপা। muscle-এর attachment: স্ক্যানের muscle যেখানে হাড় ছোঁয়, বইয়ে বলা হাড়ের ভেতরে। ছোট ছিদ্র, nerve আর ছোট রক্তনালী স্ক্যানে নেই, সেগুলো শুধু লেখায়।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

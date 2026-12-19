@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nose ও paranasal sinus 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Nose ও paranasal sinus <span style="font-weight:500;opacity:.8">· 3D অ্যাটলাস</span></h1>
+  <p class="lead">External nose আর cartilage, septum, nasal cavity-র বাইরের দেয়াল, চার জোড়া paranasal sinus আর তারা কোথায় খোলে, Little's area, nerve আর artery।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="sinus" aria-pressed="true">Paranasal sinus</button>
+     <button class="btn" data-mode="ext" aria-pressed="false">External nose ও septum</button>
+     <button class="btn" data-mode="wall" aria-pressed="false">বাইরের দেয়াল</button>
+     <button class="btn" data-mode="drain" aria-pressed="false">কোথায় খোলে</button>
+     <button class="btn" data-mode="nvs" aria-pressed="false">রক্ত ও nerve</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="lat">ডান পাশ</button>
+     <button class="btn" data-view="med">ভেতর থেকে (septum-এর দিক)</button>
+     <button class="btn" data-view="aobl">সামনে-ডানে</button>
+     <button class="btn" data-view="sup">ওপর থেকে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="bone"><i class="dot" style="background:#ece4d4"></i>মুখের হাড়</label>
+     <label class="tog"><input type="checkbox" data-layer="skin"><i class="dot" style="background:#e8b89a"></i>Skin (স্বচ্ছ)</label>
+     <label class="tog"><input type="checkbox" data-layer="cart"><i class="dot" style="background:#cfe0d8"></i>নাকের cartilage</label>
+     <label class="tog"><input type="checkbox" data-layer="sept"><i class="dot" style="background:#d9cfbd"></i>Septum (vomer, cartilage)</label>
+     <label class="tog"><input type="checkbox" data-layer="wall"><i class="dot" style="background:#cdbfa8"></i>Ethmoid আর inferior concha</label>
+     <label class="tog"><input type="checkbox" data-layer="drain"><i class="dot" style="background:#2ec4b6"></i>নিষ্কাশনের পথ</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>Artery</label>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>Nerve</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-ext">Nose ও nasal cavity</a><a href="#s-sin">Sinus ও রক্ত</a><a href="#s-app">Applied ও viva</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-ext"><div class="wrap two">
+ <div>
+  <h2>External nose আর nasal cavity</h2>
+  <ul>
+   <li><b>External nose:</b> ওপরের এক-তৃতীয়াংশ হাড় (nasal, maxilla-র frontal process), নিচের দুই-তৃতীয়াংশ cartilage (lateral, major alar, septal)।</li>
+   <li><b>Nasal cavity:</b> নাসারন্ধ্র থেকে choana; septum দুই ভাগ করে।</li>
+   <li><b>Septum:</b> ethmoid-এর perpendicular plate, vomer, septal cartilage।</li>
+   <li><b>ছাদ:</b> সরু; মাঝে cribriform plate। <b>মেঝে:</b> hard palate।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>বাইরের দেয়াল</h2>
+  <ul>
+   <li><b>Concha:</b> superior আর middle (ethmoid-এর), inferior (আলাদা হাড়)।</li>
+   <li><b>Sphenoethmoidal recess:</b> sphenoidal sinus।</li>
+   <li><b>Superior meatus:</b> posterior ethmoidal cell; sphenopalatine foramen।</li>
+   <li><b>Middle meatus:</b> bulla (middle ethmoidal), hiatus semilunaris (frontal, anterior ethmoidal, maxillary)।</li>
+   <li><b>Inferior meatus:</b> nasolacrimal duct।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-sin"><div class="wrap two">
+ <div>
+  <h2>Paranasal sinus</h2>
+  <ul>
+   <li><b>Maxillary:</b> সবচেয়ে বড়, প্রায় ১৫ সিসি; মুখ ওপরের দিকে, তাই সহজে খালি হয় না। মেঝেতে premolar আর molar-এর root।</li>
+   <li><b>Frontal:</b> ৭-৮ বছরে দেখা দেয়; frontonasal duct দিয়ে middle meatus-এ।</li>
+   <li><b>Ethmoidal:</b> anterior, middle, posterior দল; বাইরের দেয়াল lamina papyracea।</li>
+   <li><b>Sphenoidal:</b> pituitary, chiasma, cavernous sinus আর ICA-র পাশে; sphenoethmoidal recess-এ।</li>
+   <li><b>জন্মের সময়:</b> maxillary আর ethmoidal ছোট আকারে থাকে।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>রক্ত, nerve, lymph</h2>
+  <ul>
+   <li><b>Artery:</b> sphenopalatine (প্রধান), anterior আর posterior ethmoidal, greater palatine, superior labial।</li>
+   <li><b>Little's area:</b> septum-এর সামনে-নিচে চার artery মেশে; epistaxis-এর সাধারণ জায়গা।</li>
+   <li><b>Nerve:</b> olfactory (ছাদ), anterior ethmoidal (V1), V2-এর শাখা (nasopalatine, lateral nasal)।</li>
+   <li><b>Lymph:</b> সামনে submandibular, পেছনে retropharyngeal আর deep cervical।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-app"><div class="wrap two">
+ <div>
+  <h2>Applied</h2>
+  <ul>
+   <li><b>Maxillary sinusitis:</b> ostium ওপরে, তাই বেশি হয়; দাঁতের ব্যথা হিসেবে মনে হতে পারে (superior alveolar nerve)।</li>
+   <li><b>দাঁত তোলার পর oroantral fistula:</b> molar-এর root sinus-এর মেঝেতে।</li>
+   <li><b>Ethmoiditis থেকে orbital cellulitis:</b> lamina papyracea পাতলা।</li>
+   <li><b>CSF rhinorrhoea:</b> cribriform plate ভাঙলে; গন্ধ চলে যায়।</li>
+   <li><b>Deviated nasal septum:</b> এক পাশ বন্ধ, sinus-এর নিষ্কাশন খারাপ।</li>
+   <li><b>Epistaxis:</b> সামনে Little's area; পেছনে sphenopalatine।</li>
+   <li><b>Trans-sphenoidal hypophysectomy:</b> নাক আর sphenoidal sinus দিয়ে pituitary-তে।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Viva</h2>
+ <details><summary>Middle meatus-এ কী কী খোলে?</summary><p>Frontal, anterior আর middle ethmoidal, maxillary।</p></details>
+ <details><summary>Maxillary sinusitis বেশি কেন?</summary><p>Ostium দেয়ালের ওপরের দিকে, তাই নিজে থেকে খালি হয় না।</p></details>
+ <details><summary>Little's area-য় কোন artery মেশে?</summary><p>Sphenopalatine, greater palatine, anterior ethmoidal, superior labial।</p></details>
+ <details><summary>Sphenoidal sinus-এর সম্পর্ক?</summary><p>ওপরে pituitary আর chiasma, পাশে cavernous sinus আর ICA, নিচে nasopharynx।</p></details>
+ <details><summary>Nasolacrimal duct কোথায় খোলে?</summary><p>Inferior meatus-এ।</p></details>
+ <details><summary>Septum কী কী দিয়ে তৈরি?</summary><p>Ethmoid-এর perpendicular plate, vomer, septal cartilage।</p></details>
+ <details><summary>কোন sinus জন্মের সময় থাকে?</summary><p>Maxillary আর ethmoidal।</p></details>
+ <details><summary>Ethmoid-এর infection orbit-এ যায় কেন?</summary><p>Lamina papyracea কাগজের মতো পাতলা।</p></details>
+ </div>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i>, Head &amp; Neck (খণ্ড ৩): nose, nasal cavity আর paranasal sinus অধ্যায়। নিজের ভাষায় লেখা; পৃষ্ঠা নম্বর মিলিয়ে নিতে হবে।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। হাড়, concha, vomer, nasal cartilage আর skin স্ক্যানের। স্ক্যানের হাড় ভরাট, তাই sinus বানানো হয়েছে হাড়ের ভেতরে বইয়ে বলা জায়গায়, আকার আনুমানিক। নিষ্কাশন, nerve আর artery-র পথ স্কিম্যাটিক।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

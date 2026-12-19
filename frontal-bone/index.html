@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frontal bone 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Frontal bone <span style="font-weight:500;opacity:.8">· কপালের হাড়</span></h1>
+  <p class="lead">আসল মানুষের স্ক্যান থেকে নেওয়া frontal bone, সাথে পাশের আসল হাড় আর muscle। জোড়ার তল পাশের হাড় থেকে মেপে রং করা। লেখা A.K. Datta (Head &amp; Neck) অনুযায়ী।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="true">অংশ</button>
+     <button class="btn" data-mode="lm" aria-pressed="false">landmark</button>
+     <button class="btn" data-mode="att" aria-pressed="false">muscle</button>
+     <button class="btn" data-mode="art" aria-pressed="false">জোড়া</button>
+     <button class="btn" data-mode="rel" aria-pressed="false">আশেপাশে</button>
+     <button class="btn" data-mode="nv" aria-pressed="false">nerve ও নালী</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="post">পেছনে</button>
+     <button class="btn" data-view="lat">বাইরে থেকে</button>
+     <button class="btn" data-view="med">ভেতর থেকে</button>
+     <button class="btn" data-view="sup">উপর থেকে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>nerve (স্কিম্যাটিক)</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>vein ও sinus</label>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#d1495b"></i>muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="vert"><i class="dot" style="background:#d9d0bd"></i>পাশের হাড়</label>
+     <label class="tog"><input type="checkbox" data-layer="skull"><i class="dot" style="background:#e8e0cc"></i>খুলির বাকি হাড়</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-gen">সাধারণ</a><a href="#s-feat">বৈশিষ্ট্য</a><a href="#s-art">জোড়া ও muscle</a><a href="#s-dev">clinical</a><a href="#s-viva">ভাইভা</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-gen"><div class="wrap two">
+ <div>
+  <h2>সাধারণ</h2>
+  <ul>
+   <li>Neurocranium-এর একটা হাড়, unpaired (জোড়া নয়)। কপাল, দুই orbit-এর ছাদ আর anterior cranial fossa-র বেশিরভাগ গড়ে।</li>
+   <li>মোট ১২টা হাড়ের সাথে জোড়া: দুই parietal, sphenoid, ethmoid, দুই nasal, দুই maxilla, দুই lacrimal, দুই zygomatic।</li>
+   <li>Squama আর orbital plate-এর মাঝে দুই পাশে <b>frontal sinus</b> (বাতাসের থলি), নিচে middle meatus-এ খোলে।</li>
+  </ul>
+  <p class="ref">Datta, Head &amp; Neck: osteology (পৃষ্ঠা নম্বর মেলানো বাকি)</p>
+ </div>
+ <div>
+  <h2>অংশ</h2>
+  <ul>
+   <li><b>Squamous part:</b> কপালের বাঁকা খোল। বাইরে frontal tuber, superciliary arch আর glabella; পাশে temporal line। ভেতরে মধ্যরেখায় frontal crest আর তার উপরে superior sagittal sinus-এর খাঁজ, পাশে arachnoid granulation-এর গর্ত।</li>
+   <li><b>Orbital part (orbital plate):</b> দুই পাতলা ত্রিভুজাকার প্লেট, orbit-এর ছাদ। নিচের পৃষ্ঠে সামনে-বাইরে lacrimal gland-এর fossa, সামনে-ভেতরে trochlear fovea; উপরের পৃষ্ঠে frontal lobe-এর gyrus-এর ছাপ। দুই প্লেটের মাঝের ফাঁকে (ethmoidal notch) ethmoid-এর cribriform plate বসে। সীমা: প্লেট আর squama-র সীমা আনুমানিক।</li>
+   <li><b>Nasal part:</b> দুই supraorbital margin-এর মাঝে, nasion-এর চারপাশে। নিচে nasal notch-এ nasal হাড় আর maxilla-র frontal process বসে; মাঝে নিচে nasal spine nasal septum-এর অংশ। এর পেছনে frontal sinus-এর মুখ। সীমা আনুমানিক।</li>
+   <li><b>Zygomatic process:</b> Supraorbital margin-এর বাইরের প্রান্ত, নিচে zygomatic হাড়ের সাথে frontozygomatic suture। পেছন থেকে temporal line উপরে উঠে যায়।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-feat"><div class="wrap two">
+ <div>
+  <h2>বাইরের পৃষ্ঠ</h2>
+  <ul>
+   <li><b>Frontal tuber:</b> কপালের দুই পাশের উঁচু অংশ; ossification শুরু হয় এখানে।</li>
+   <li><b>Superciliary arch:</b> ভ্রূর নিচে বাঁকা ঢিবি; পুরুষে বড়।</li>
+   <li><b>Glabella:</b> দুই arch-এর মাঝের মসৃণ উঁচু জায়গা। এর নিচে <b>nasion</b>।</li>
+   <li><b>Supraorbital margin:</b> ভেতরের ১/৩ আর বাইরের ২/৩-এর মিলনে supraorbital notch বা foramen; আরও ভেতরে frontal notch (supratrochlear nerve)।</li>
+  </ul>
+  <h2>ভেতরের পৃষ্ঠ</h2>
+  <ul>
+   <li>মধ্যরেখায় <b>frontal crest</b> (falx cerebri), উপরে superior sagittal sinus-এর খাঁজ, নিচে foramen caecum (কখনো nasal cavity-র emissary vein)।</li>
+   <li>পাশে arachnoid granulation-এর গর্ত (granular foveola)।</li>
+   <li>Orbital plate-এর উপরের পৃষ্ঠ anterior cranial fossa-র মেঝে।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>হাড়টা ঠিকভাবে ধরা</h2>
+  <ul>
+   <li>উত্তল squama সামনে, orbital plate দুটো নিচে-পেছনে।</li>
+   <li>Supraorbital margin সামনে-নিচে; zygomatic process দুই পাশে নিচে নামানো।</li>
+   <li>মধ্যরেখার nasal notch নিচে-সামনে।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-art"><div class="wrap two">
+ <div>
+  <h2>জোড়া</h2>
+  <table class="cmp"><thead><tr><th>জোড়া</th><th>কোথায়</th></tr></thead><tbody><tr><td>Coronal suture</td><td>Frontal আর দুই parietal-এর মাঝে আড়াআড়ি; মাঝে bregma।</td></tr><tr><td>Sphenofrontal suture</td><td>Sphenoid-এর greater আর lesser wing frontal-এর সাথে (pterion-এর সামনের অংশ আর anterior cranial fossa-র পেছনে)।</td></tr><tr><td>Frontoethmoidal suture</td><td>Ethmoid-এর cribriform plate frontal-এর ethmoidal notch-এ বসে; orbit-এর ভেতরের দেয়ালেও (এখানে anterior আর posterior ethmoidal foramen)।</td></tr><tr><td>Frontomaxillary suture</td><td>Maxilla-র frontal process-এর মাথা আর frontal-এর nasal অংশ।</td></tr><tr><td>Frontozygomatic suture</td><td>Frontal-এর zygomatic process আর zygomatic-এর frontal process; orbit-এর বাইরের কিনারায় হাতে অনুভব করা যায়।</td></tr><tr><td>Frontonasal suture</td><td>Frontal-এর nasal notch আর দুই nasal হাড়; মধ্যরেখায় nasion।</td></tr><tr><td>Frontolacrimal suture</td><td>Lacrimal-এর উপরের কিনারা আর frontal-এর orbital plate।</td></tr></tbody></table>
+ </div>
+ <div>
+  <h2>muscle-এর attachment</h2>
+  <table class="cmp"><thead><tr><th>muscle</th><th>কোথায়</th></tr></thead><tbody id="tbl-att"></tbody></table>
+  <p class="note">Occipitofrontalis-এর frontal belly হাড়ে লাগে না, চামড়ায় শেষ। Procerus nasal হাড়ে লাগে। Orbit-এর ভেতরে trochlea (superior oblique-এর pulley) trochlear fovea-য় লাগে।</p>
+ </div>
+</div></section>
+<section class="band sec" id="s-dev"><div class="wrap two">
+ <div>
+  <h2>Development আর ossification</h2>
+  <ul>
+   <li>Membrane-এ ossification; দুই primary center, দুই frontal tuber-এ, ৮ম সপ্তাহে।</li>
+   <li>জন্মের সময় দুই অর্ধেক; মাঝের <b>metopic suture</b> সাধারণত ২ বছরে মিশে যায়। কিছু মানুষে সারাজীবন থাকে (metopism); X-ray-তে fracture ভেবে ভুল হতে পারে।</li>
+   <li>Frontal sinus জন্মের সময় প্রায় থাকে না, ৭ বছরের পরে বাড়ে।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>clinical</h2>
+  <ul>
+   <li><b>Anterior cranial fossa fracture:</b> orbit-এ রক্ত (subconjunctival hemorrhage, পেছনের সীমা দেখা যায় না), cribriform plate ভাঙলে CSF rhinorrhoea আর গন্ধ না পাওয়া।</li>
+   <li><b>Frontal sinusitis:</b> কপালে ব্যথা; পাতলা পেছনের দেয়াল দিয়ে meninges বা frontal lobe-এ সংক্রমণ যেতে পারে।</li>
+   <li><b>Supraorbital nerve block:</b> notch-এর উপর, কপালের অপারেশনে।</li>
+   <li><b>Black eye:</b> কপালের আঘাতে রক্ত চামড়ার নিচে দিয়ে চোখের পাতায় নামে।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-viva"><div class="wrap">
+<h2>ভাইভায় যা জিজ্ঞেস করে</h2>
+ <details><summary>Frontal কয়টা হাড়ের সাথে জোড়া?</summary><p>১২টা: দুই parietal, sphenoid, ethmoid, দুই nasal, দুই maxilla, দুই lacrimal, দুই zygomatic।</p></details>
+ <details><summary>Supraorbital notch দিয়ে কী যায়?</summary><p>Supraorbital nerve আর vessels।</p></details>
+ <details><summary>Metopic suture কী?</summary><p>Frontal-এর দুই অর্ধেকের মাঝের suture; সাধারণত ২ বছরে মেশে, কিছু মানুষে থেকে যায়।</p></details>
+ <details><summary>Frontal sinus কোথায় খোলে?</summary><p>Middle meatus-এ (frontonasal duct বা ethmoidal infundibulum হয়ে)।</p></details>
+ <details><summary>Frontal crest-এ কী লাগে?</summary><p>Falx cerebri।</p></details>
+ <details><summary>Bregma কী, জন্মের সময় কী থাকে?</summary><p>Coronal আর sagittal suture-এর মিলন; জন্মের সময় anterior fontanelle, প্রায় ১৮ মাসে বন্ধ।</p></details>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i> (Head &amp; Neck), Osteology। এই খণ্ডের পৃষ্ঠা নম্বর এখনো মেলানো হয়নি, বইয়ের সাথে মিলিয়ে নিন।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। হাড়, landmark, বড় ছিদ্র আর জোড়ার তল মেশ থেকে মাপা। muscle-এর attachment: স্ক্যানের muscle যেখানে হাড় ছোঁয়, বইয়ে বলা হাড়ের ভেতরে। ছোট ছিদ্র, nerve আর ছোট রক্তনালী স্ক্যানে নেই, সেগুলো শুধু লেখায়।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

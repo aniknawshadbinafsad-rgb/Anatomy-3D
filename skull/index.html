@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skull 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>মাথার খুলি <span style="font-weight:500;opacity:.8">· Skull</span></h1>
+  <p class="lead">আসল মানুষের স্ক্যান থেকে নেওয়া পুরো খুলি: ২২টা হাড়, দাঁত, suture, বড় ছিদ্র আর ভেতরের cranial fossa, সাথে চিবানোর আর ঘাড়ের muscle। লেখা A.K. Datta (Head &amp; Neck) অনুযায়ী।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="true">অংশ</button>
+     <button class="btn" data-mode="lm" aria-pressed="false">landmark</button>
+     <button class="btn" data-mode="base" aria-pressed="false">নিচ থেকে (basalis)</button>
+     <button class="btn" data-mode="sut" aria-pressed="false">suture</button>
+     <button class="btn" data-mode="cut" aria-pressed="false">ভেতর থেকে</button>
+     <button class="btn" data-mode="att" aria-pressed="false">muscle</button>
+     <button class="btn" data-mode="joint" aria-pressed="false">joint</button>
+     <button class="btn" data-mode="which" aria-pressed="false">কোনটা?</button>
+     <button class="btn" data-mode="nv" aria-pressed="false">nerve ও নালী</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="post">পেছনে</button>
+     <button class="btn" data-view="lat">বাইরে থেকে</button>
+     <button class="btn" data-view="sup">উপর থেকে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>nerve (স্কিম্যাটিক)</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>vein ও sinus</label>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#d1495b"></i>muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="vert"><i class="dot" style="background:#d9d0bd"></i>পাশের হাড়</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-gen">সাধারণ</a><a href="#s-norma">Norma ও fossa</a><a href="#s-for">ছিদ্র</a><a href="#s-sut">Suture</a><a href="#s-att">attachment</a><a href="#s-viva">ভাইভা</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-gen"><div class="wrap two">
+ <div>
+  <h2>খুলির ভাগ</h2>
+  <ul>
+   <li><b>Neurocranium (cranium):</b> মস্তিষ্কের খোল, ৮টা হাড়: frontal, দুই parietal, occipital, দুই temporal, sphenoid, ethmoid।</li>
+   <li><b>Viscerocranium (মুখ):</b> ১৪টা হাড়: দুই maxilla, দুই zygomatic, দুই nasal, দুই lacrimal, দুই palatine, দুই inferior nasal concha, vomer, mandible।</li>
+   <li><b>Calvaria:</b> খুলির ঢাকনা (frontal, parietal আর occipital-এর উপরের অংশ); নিচের অংশ <b>base</b>।</li>
+   <li>Mandible ছাড়া সব হাড় suture দিয়ে জোড়া, নড়ে না। Mandible নড়ে TMJ-তে।</li>
+  </ul>
+  <p class="ref">Datta, Head &amp; Neck: osteology (পৃষ্ঠা নম্বর মেলানো বাকি)</p>
+ </div>
+ <div>
+  <h2>যেভাবে পড়বেন</h2>
+  <ul>
+   <li>"অংশ" মোডে হাড়ে ট্যাপ করুন: নাম আর বিবরণ।</li>
+   <li>"landmark" মোডে নিচের বোতাম দিয়ে পাঁচ দিক (norma frontalis, lateralis, occipitalis, verticalis, basalis) ঘুরে দেখুন।</li>
+   <li>"ভেতর থেকে" মোডে calvaria সরিয়ে তিনটা cranial fossa, আর মধ্যরেখায় কেটে nasal septum আর sella দেখুন। স্লাইডার টেনে কাটার জায়গা বদলান।</li>
+   <li>"কোনটা?" মোডে একটা হাড় আলাদা করে ঘুরিয়ে দেখায়, চিনে বলুন।</li>
+  </ul>
+  <p class="note">Hyoid আর কানের ছোট হাড় (malleus, incus, stapes) খুলির মেশে নেই। Hyoid-এর আলাদা পেজ আছে।</p>
+ </div>
+</div></section>
+<section class="band sec" id="s-norma"><div class="wrap two">
+ <div>
+  <h2>পাঁচ দিক থেকে (norma)</h2>
+  <ul>
+   <li><b>Norma verticalis (উপর থেকে):</b> coronal, sagittal আর lambdoid suture; bregma, lambda, vertex, parietal tuber।</li>
+   <li><b>Norma frontalis (সামনে):</b> কপাল, glabella, nasion, দুই orbit, piriform aperture, anterior nasal spine, maxilla, উপরের আর নিচের দাঁত, mandible।</li>
+   <li><b>Norma lateralis (পাশে):</b> temporal fossa, pterion, zygomatic arch, external acoustic meatus, mastoid process, asterion, mandible-এর ramus।</li>
+   <li><b>Norma occipitalis (পেছনে):</b> lambda, lambdoid suture, external occipital protuberance (inion), superior nuchal line, mastoid।</li>
+   <li><b>Norma basalis (নিচে):</b> সামনে hard palate, মাঝে pterygoid process আর foramen ovale, lacerum; পেছনে occipital condyle আর foramen magnum।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Cranial fossa (ভেতরের base)</h2>
+  <table class="cmp"><thead><tr><th>fossa</th><th>হাড়</th><th>কী থাকে</th></tr></thead><tbody><tr><td>Anterior</td><td>Frontal-এর orbital plate, ethmoid-এর cribriform plate, sphenoid-এর lesser wing আর body-র সামনের অংশ</td><td>Frontal lobe, olfactory bulb</td></tr><tr><td>Middle</td><td>Sphenoid-এর body (sella turcica) আর greater wing, temporal-এর squamous আর petrous অংশের সামনের পৃষ্ঠ</td><td>মাঝে pituitary gland; দুই পাশে temporal lobe</td></tr><tr><td>Posterior</td><td>Occipital, temporal-এর petrous অংশের পেছনের পৃষ্ঠ আর mastoid অংশ, sphenoid-এর dorsum sellae (clivus)</td><td>Cerebellum, pons, medulla</td></tr></tbody></table>
+  <p>Anterior আর middle fossa-র সীমা lesser wing-এর পেছনের কিনারা; middle আর posterior-এর সীমা petrous অংশের উপরের কিনারা আর dorsum sellae।</p>
+ </div>
+</div></section>
+<section class="band sec" id="s-for"><div class="wrap">
+  <h2>ছিদ্র আর কী যায়</h2>
+  <table class="cmp"><thead><tr><th>ছিদ্র</th><th>কোথায়</th><th>কী যায়</th></tr></thead><tbody><tr><td>Cribriform plate-এর ছিদ্র</td><td>Ethmoid</td><td>Olfactory nerve-এর সুতা; anterior ethmoidal nerve ও vessels</td></tr><tr><td>Optic canal</td><td>Sphenoid-এর lesser wing</td><td>Optic nerve, ophthalmic artery</td></tr><tr><td>Superior orbital fissure</td><td>Sphenoid-এর greater ও lesser wing-এর মাঝে</td><td>Oculomotor, trochlear, abducent nerve; ophthalmic nerve-এর lacrimal, frontal, nasociliary শাখা; superior ophthalmic vein</td></tr><tr><td>Foramen rotundum</td><td>Greater wing</td><td>Maxillary nerve</td></tr><tr><td>Foramen ovale</td><td>Greater wing</td><td>Mandibular nerve, accessory meningeal artery, lesser petrosal nerve, emissary vein</td></tr><tr><td>Foramen spinosum</td><td>Greater wing, ovale-এর পেছনে-বাইরে</td><td>Middle meningeal artery, mandibular nerve-এর meningeal শাখা</td></tr><tr><td>Foramen lacerum</td><td>Sphenoid, petrous temporal আর occipital-এর মাঝে</td><td>জীবিত অবস্থায় cartilage দিয়ে বন্ধ; উপর দিয়ে internal carotid artery যায়; greater petrosal nerve এখানে deep petrosal-এর সাথে মেশে</td></tr><tr><td>Carotid canal</td><td>Temporal-এর petrous অংশ</td><td>Internal carotid artery আর তার sympathetic plexus</td></tr><tr><td>Internal acoustic meatus</td><td>Petrous অংশের পেছনের পৃষ্ঠ</td><td>Facial আর vestibulocochlear nerve, labyrinthine artery</td></tr><tr><td>Jugular foramen</td><td>Temporal আর occipital-এর মাঝে</td><td>Glossopharyngeal, vagus, accessory nerve; internal jugular vein (sigmoid sinus), inferior petrosal sinus</td></tr><tr><td>Hypoglossal canal</td><td>Occipital condyle-এর উপরে</td><td>Hypoglossal nerve</td></tr><tr><td>Foramen magnum</td><td>Occipital</td><td>Medulla আর spinal cord-এর সংযোগ, meninges, দুই vertebral artery, accessory nerve-এর spinal root, spinal artery, tectorial membrane আর apical ligament</td></tr><tr><td>Stylomastoid foramen</td><td>Styloid আর mastoid-এর মাঝে</td><td>Facial nerve, stylomastoid artery</td></tr><tr><td>Supraorbital notch</td><td>Frontal</td><td>Supraorbital nerve ও vessels</td></tr><tr><td>Infraorbital foramen</td><td>Maxilla</td><td>Infraorbital nerve ও vessels</td></tr><tr><td>Greater palatine foramen</td><td>Palatine</td><td>Greater palatine nerve ও vessels</td></tr><tr><td>Mental foramen</td><td>Mandible</td><td>Mental nerve ও vessels</td></tr></tbody></table>
+  <p class="note">3D-তে মার্ক আছে শুধু স্ক্যানে যে ছিদ্র দেখা যায় সেগুলোর: foramen magnum, ovale, lacerum, infraorbital, external আর internal acoustic meatus, cribriform plate। Spinosum, jugular, hypoglossal, optic আর stylomastoid foramen স্ক্যানের রেজোলিউশনে নেই। Mental foramen mandible পেজে মার্ক করা।</p>
+</div></section>
+<section class="band sec" id="s-sut"><div class="wrap two">
+ <div>
+  <h2>Suture</h2>
+  <ul>
+   <li><b>Coronal:</b> frontal আর দুই parietal-এর মাঝে।</li>
+   <li><b>Sagittal:</b> দুই parietal-এর মাঝে, মধ্যরেখায়।</li>
+   <li><b>Lambdoid:</b> দুই parietal আর occipital-এর মাঝে, উল্টো V।</li>
+   <li><b>Squamosal:</b> temporal-এর squamous অংশ আর parietal-এর মাঝে।</li>
+   <li><b>Metopic:</b> frontal-এর দুই অর্ধেকের মাঝে; সাধারণত ২ বছরের মধ্যে মিশে যায়, কিছু মানুষে থেকে যায়।</li>
+   <li><b>Pterion:</b> frontal, parietal, temporal আর sphenoid-এর greater wing যেখানে H আকারে মেলে; zygomatic arch-এর মাঝখানের প্রায় ৪ সেমি উপরে।</li>
+   <li><b>Asterion:</b> parietal, occipital আর temporal-এর mastoid অংশ যেখানে মেলে।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Fontanelle (শিশুর খুলি)</h2>
+  <table class="cmp"><thead><tr><th>fontanelle</th><th>কোথায়</th><th>বন্ধ হয়</th></tr></thead><tbody><tr><td>Anterior</td><td>Bregma; হীরার আকার, সবচেয়ে বড়</td><td>প্রায় ১৮ মাসে</td></tr><tr><td>Posterior</td><td>Lambda; ত্রিকোণ</td><td>২–৩ মাসে</td></tr><tr><td>Anterolateral (sphenoidal)</td><td>Pterion</td><td>প্রায় ৩ মাসে</td></tr><tr><td>Posterolateral (mastoid)</td><td>Asterion</td><td>প্রথম বছরের শেষে</td></tr></tbody></table>
+  <p>Anterior fontanelle দিয়ে শিশুর শরীরের অবস্থা বোঝা যায়: বসে গেলে dehydration, ফুলে থাকলে intracranial pressure বেশি; দেরিতে বন্ধ হয় rickets, hydrocephalus আর hypothyroidism-এ।</p>
+ </div>
+</div></section>
+<section class="band sec" id="s-att"><div class="wrap two">
+ <div>
+  <h2>muscle-এর attachment</h2>
+  <table class="cmp"><thead><tr><th>muscle</th><th>কোথায়</th></tr></thead><tbody id="tbl-att"></tbody></table>
+ </div>
+ <div>
+  <h2>clinical</h2>
+  <ul>
+   <li><b>Pterion-এ আঘাত:</b> হাড় পাতলা, ভেতরে middle meningeal artery-র সামনের শাখা। ভাঙলে artery ছিঁড়ে extradural haematoma; প্রথমে জ্ঞান ফেরে (lucid interval), পরে আবার অজ্ঞান।</li>
+   <li><b>Anterior cranial fossa ভাঙা:</b> cribriform plate ভেঙে নাক দিয়ে CSF (CSF rhinorrhoea), গন্ধ না পাওয়া, চোখের চারপাশে রক্ত জমা।</li>
+   <li><b>Middle cranial fossa ভাঙা:</b> petrous অংশ ভেঙে কান দিয়ে CSF বা রক্ত; facial আর vestibulocochlear nerve-এ চোট হতে পারে।</li>
+   <li><b>নবজাতকের mastoid:</b> mastoid process দ্বিতীয় বছরে গড়ে ওঠে; তার আগে stylomastoid foramen-এ facial nerve চামড়ার কাছে থাকে, অপারেশন বা forceps-এ চোট লাগতে পারে।</li>
+   <li><b>Foramen magnum-এ চাপ:</b> intracranial pressure খুব বেশি হলে cerebellum-এর tonsil foramen magnum-এ নেমে medulla চাপে (coning), প্রাণঘাতী।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-viva"><div class="wrap">
+<h2>ভাইভায় যা জিজ্ঞেস করে</h2>
+ <details><summary>Pterion কোথায়, আর কেন গুরুত্বপূর্ণ?</summary><p>Frontal, parietal, temporal আর sphenoid-এর greater wing-এর H আকারের মিলনস্থল, zygomatic arch-এর মাঝখানের প্রায় ৪ সেমি উপরে। নিচে middle meningeal artery-র সামনের শাখা; ভাঙলে extradural haematoma।</p></details>
+ <details><summary>Foramen ovale দিয়ে কী যায়?</summary><p>Mandibular nerve, accessory meningeal artery, lesser petrosal nerve আর emissary vein।</p></details>
+ <details><summary>Jugular foramen দিয়ে কী যায়?</summary><p>Glossopharyngeal, vagus, accessory nerve, internal jugular vein আর inferior petrosal sinus।</p></details>
+ <details><summary>Foramen magnum দিয়ে কী যায়?</summary><p>Medulla ও spinal cord-এর সংযোগ, meninges, vertebral artery, accessory nerve-এর spinal root, spinal artery, tectorial membrane, apical ligament।</p></details>
+ <details><summary>Anterior fontanelle কখন বন্ধ হয়?</summary><p>প্রায় ১৮ মাসে। Posterior ২–৩ মাসে।</p></details>
+ <details><summary>Sella turcica কোথায়, ভেতরে কী?</summary><p>Sphenoid-এর body-র উপরে, middle cranial fossa-র মাঝে; ভেতরে pituitary gland।</p></details>
+ <details><summary>Neurocranium-এ কয়টা হাড়?</summary><p>৮টা: frontal, দুই parietal, occipital, দুই temporal, sphenoid, ethmoid।</p></details>
+ <details><summary>Crista galli-তে কী লাগে?</summary><p>Falx cerebri-র সামনের প্রান্ত।</p></details>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i> (Head &amp; Neck), Osteology। এই খণ্ডের পৃষ্ঠা নম্বর এখনো মেলানো হয়নি, বইয়ের সাথে মিলিয়ে নিন।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। হাড়, landmark, বড় ছিদ্র আর জোড়ার তল মেশ থেকে মাপা। muscle-এর attachment: স্ক্যানের muscle যেখানে হাড় ছোঁয়, বইয়ে বলা হাড়ের ভেতরে। ছোট ছিদ্র, nerve আর ছোট রক্তনালী স্ক্যানে নেই, সেগুলো শুধু লেখায়।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

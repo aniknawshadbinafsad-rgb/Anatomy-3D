@@ -1,0 +1,149 @@
+/* VOICE: calm, teacherly, clinical; a senior explaining at the dissection table
+   IDEA: the bone tray in the dissection hall, with pins stuck in the real bone
+   PICTURE: a real scan-derived sternum in 3D, pinned with landmarks and painted with attachments
+   COLOUR and TYPE: deep surgical green field, ivory bone, coral pins; Hind Siliguri throughout
+   LAYOUT: full-width viewer band with a side info card, then reference sections in one column */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#0b1311);--ink:light-dark(#15201d,#e6ece9);--mute:light-dark(#56635e,#98a7a1);--line:light-dark(#dedbd1,#223029);--card:light-dark(#ffffff,#111c19);--field:#0e3a34;--field2:#082521;--acc:#e8603c;--acc2:light-dark(#b8431f,#ff8a63);--bone:#ece4d4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:14px}
+h3{font-size:19px;font-weight:600;margin:18px 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.en{font-weight:600}
+/* viewer band */
+.stage{background:radial-gradient(120% 90% at 30% 20%,#155048 0%,var(--field) 45%,var(--field2) 100%);color:#eef5f2;padding-bottom:28px}
+.stage .lead{color:#b9d3cb;margin-top:8px;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;margin-top:20px}
+.view{position:relative;height:min(68vh,640px);min-height:380px;border-radius:18px;background:radial-gradient(70% 70% at 50% 45%,rgba(255,255,255,.08),rgba(0,0,0,.18));overflow:hidden;touch-action:none}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;border:0;font:600 13px/1 "Hind Siliguri",sans-serif;color:#fff;background:var(--acc);border-radius:999px;padding:5px 9px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:opacity .15s}
+.pin.num{z-index:2;width:26px;height:26px;padding:0;display:grid;place-items:center}
+.pin.surf{background:#2f8f7d;width:18px;height:18px;padding:0;font-size:0;border:2px solid #fff}
+.pin.on{background:#fff;color:#b8431f;outline:2px solid var(--acc)}
+.pin.hid{opacity:0;pointer-events:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#b9d3cb}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:#a9c6bd;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{font:500 15px/1 "Hind Siliguri",sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#eef5f2;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn[aria-pressed=true]{background:#eef5f2;color:var(--field2);border-color:#eef5f2;font-weight:700}
+.btn:focus-visible,.pin:focus-visible,summary:focus-visible,.opt:focus-visible{outline:3px solid #ffb59c;outline-offset:2px}
+.tog{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:#cfe2dc;font-size:15px}
+.tog input{width:20px;height:20px;accent-color:var(--acc)}
+.layers{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;margin-top:10px;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.18)}.lt{font-weight:600;color:#eef5f2;margin-right:4px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.pin.rel{background:rgba(10,30,27,.85);border:1px solid rgba(255,255,255,.35);font-weight:500}.pin.lev{background:#f7f3ea;color:#1b2522}
+.side{display:flex;flex-direction:column;gap:12px}
+.info{background:#f7f3ea;color:#1b2522;border-radius:18px;padding:18px 18px 14px;min-height:240px}
+.info .k{font-size:13px;color:#6b5f4a;margin-bottom:2px}
+.info h3{margin:0 0 2px;font-size:22px}
+.info .sub{color:#7a4a35;font-weight:600;margin-bottom:10px}
+.info ul{margin:6px 0 0;padding-left:20px}.info li{margin:3px 0}
+.legend{display:grid;gap:6px;background:rgba(0,0,0,.18);border-radius:14px;padding:12px 14px}
+.legend button{all:unset;display:flex;gap:10px;align-items:center;cursor:pointer;font-size:15px;min-height:30px;color:#e9f2ef}
+.legend button:focus-visible{outline:2px solid #ffb59c}
+.sw{width:16px;height:16px;border-radius:5px;flex:none;border:1px solid rgba(0,0,0,.2)}
+.quiz{background:rgba(0,0,0,.18);border-radius:14px;padding:14px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{font:500 15px/1.3 "Hind Siliguri",sans-serif;text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#eef5f2;cursor:pointer}
+.opt.ok{background:#2f8f5b;border-color:#2f8f5b}.opt.no{background:#a23b25;border-color:#a23b25}
+.score{font-size:14px;color:#b9d3cb}
+/* reference */
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;font-size:15px}
+.nav a:hover{background:var(--line)}
+.sec{border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px 36px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+ol.steps{padding-left:22px;margin:0}ol.steps li{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+.num-r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(34px,5vw,52px);font-weight:700;line-height:1;color:var(--acc2)}
+.stat{display:flex;gap:28px;flex-wrap:wrap;margin:8px 0 16px}
+.stat div{display:flex;flex-direction:column}.stat span{color:var(--mute);font-size:14px}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;list-style-position:outside}
+details p,details ul{margin:0 0 12px}
+.note{font-size:14px;color:var(--mute)}
+a{color:var(--acc2)}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.view{height:62vh}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.pin{transition:none}}
+
+/* landmark মার্ক: আকার দেখে ধরন বোঝা যায়, ট্যাপ করলে নাম */
+.pin.mk{width:26px;height:26px;padding:0;background:transparent;box-shadow:none;display:grid;place-items:center;border-radius:50%}
+.pin.mk .sh{display:block;width:16px;height:16px;box-sizing:border-box;box-shadow:0 1px 5px rgba(0,0,0,.45);transition:transform .15s}
+.mk-elev .sh{background:#e8603c;border:2px solid #fff;border-radius:50%}
+.mk-joint .sh{background:rgba(143,211,214,.25);border:4px solid #8fd3d6;border-radius:50%}
+.mk-jnt .sh{background:#ffd43b;border:2px solid #1b2522;border-radius:50%;width:15px;height:15px}
+.lrseg{display:flex;gap:0;margin:2px 0 10px;border:1px solid rgba(255,212,59,.45);border-radius:999px;overflow:hidden;width:max-content}.lrseg button{background:transparent;border:0;color:inherit;font:inherit;font-weight:600;padding:7px 18px;cursor:pointer}.lrseg button[aria-pressed=true]{background:#ffd43b;color:#1b2522}
+.jlist{display:flex;flex-direction:column;gap:4px;margin:2px 0 8px}.jlist button{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,212,59,.25);border-radius:10px;padding:6px 10px;color:inherit;font:inherit;cursor:pointer}.jlist button[aria-pressed=true]{border-color:#ffd43b;background:rgba(255,212,59,.12)}.jlist b{font-weight:600}.jlist small{color:#ffd43b;font-size:12.5px}.jlist .jd{width:11px;height:11px;border-radius:50%;background:#ffd43b;border:2px solid #1b2522;flex:none}
+.jlbtn{margin:4px 0 2px;font-size:13px;padding:5px 10px}
+.mk-groove .sh{background:#4a78e0;border:2px solid #fff;transform:rotate(45deg);width:14px;height:14px}
+.mk-part .sh{background:#c77dce;border:2px solid #fff;border-radius:4px}
+.mk-surf .sh{background:#2f8f7d;border:2px solid #fff;border-radius:50%;width:12px;height:12px}
+.mk-num .sh{background:#e8603c;border:2px solid #fff;border-radius:50%;width:22px;height:22px}
+.pin.mk .no{position:absolute;font:700 12px/1 "Hind Siliguri",sans-serif;color:#fff;pointer-events:none}
+.pin.mk .nm{display:none;position:absolute;left:calc(100% + 2px);top:50%;transform:translateY(-50%);white-space:nowrap;background:#f7f3ea;color:#1b2522;font:600 14px/1 "Hind Siliguri",sans-serif;padding:7px 10px;border-radius:9px;box-shadow:0 3px 10px rgba(0,0,0,.35);pointer-events:none}
+.pin.mk.on{outline:0;background:transparent;z-index:5}
+.pin.mk.on .nm{display:block}
+.pin.mk.on .sh{transform:scale(1.35)}.mk-groove.on .sh{transform:rotate(45deg) scale(1.35)}
+.pin.mk.occ{opacity:.38}.pin.mk.occ.on{opacity:1}
+.pin.mk.hid,.pin.mk.occ.hid{opacity:0;pointer-events:none}
+.mkleg>div{display:flex;align-items:center;gap:10px;font-size:14.5px;color:#e9f2ef}
+.pin.mk.demo{position:relative;transform:none;pointer-events:none;flex:none}
+/* অঙ্গের জন্য বাড়তি মার্ক: ছিদ্র (orifice) আর conducting node */
+.mk-open .sh{background:#1b2522;border:4px solid #f7c873;border-radius:50%}
+.mk-node .sh{background:#ffd43b;border:2px solid #7a5200;border-radius:3px;transform:rotate(45deg);width:13px;height:13px}
+.mk-node.on .sh{transform:rotate(45deg) scale(1.35)}
+.mk-inner .sh{background:#f2b8b0;border:2px solid #7a2e2a;border-radius:50%}
+.cutbar{margin-bottom:8px}
+.cutbar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.cutsl{display:flex;align-items:center;gap:10px;color:#e9f2ef;font-size:14px;margin:4px 0 10px}
+.cutsl input{flex:1;accent-color:var(--acc);min-height:32px}
+.legend.cutbar{display:flex;flex-wrap:wrap;gap:8px}
+.legend.cutbar button{padding:6px 12px;border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:36px;box-sizing:border-box}
+.mk-art .sh{background:#e0443e;border:2px solid #fff;border-radius:50%}
+.mk-ven .sh{background:#4a78e0;border:2px solid #fff;border-radius:50%}
+.mk-aus .sh{background:#f06595;border:2px solid #fff;border-radius:50%;width:18px;height:18px}
+/* 3D মার্ক: আকারটা 3D দৃশ্যে আঁকা হয়, এখানে শুধু নির্বাচিত মার্কের নাম */
+.pin.mk.mk3d{width:2px;height:2px;pointer-events:none}
+.pin.mk.mk3d .nm{left:16px}
+
+.pin.tapnm{pointer-events:none}.pin.tapnm::after{content:'';position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #b8431f,0 1px 4px rgba(0,0,0,.5)}
+.pin.tapnm.hid{display:none}
+.pin.mk.mk3d.flip .nm{left:auto;right:16px}
+.pin.mk.mk3d .nm{white-space:normal;width:max-content;max-width:min(58vw,260px);line-height:1.25}
+.peelbar{position:absolute;left:10px;top:10px;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 20px);background:rgba(15,32,28,.82);backdrop-filter:blur(4px);padding:6px 8px;border-radius:12px;color:#eef5f2;font:600 13px/1.2 "Hind Siliguri",sans-serif}
+.peelbar.hid{display:none}.peelbar .pl-msg{padding:0 4px}
+.peelbar button{min-height:36px;padding:6px 12px;border-radius:9px;border:1px solid #6fb3a1;background:#f7f3ea;color:#1b2522;font:600 14px "Hind Siliguri",sans-serif;cursor:pointer}
+
+/* app mode (?app=1): অ্যাপের ভেতরের চেহারা; রং app/app.css-এর সাথে মেলানো */
+html.app body{background:var(--bg)}
+html.app .stage{padding:0 0 14px;background:#0b1211}
+html.app .stage .wrap{max-width:none}
+html.app .stage h1,html.app .stage .lead{display:none}
+html.app .spec{padding:10px 14px 0;margin-top:0}
+html.app .grid{grid-template-columns:minmax(0,1fr);gap:0;margin-top:0}
+html.app .view{height:min(58vh,620px);min-height:320px;border-radius:0;background:radial-gradient(120% 80% at 50% 40%,#173c33 0%,#0b1211 82%)}
+html.app .bar{flex-wrap:nowrap;overflow-x:auto;padding:0 14px;margin-top:10px;scrollbar-width:none}
+html.app .bar::-webkit-scrollbar{display:none}
+html.app .bar .btn{flex:none;min-height:40px;border-radius:20px;padding:0 15px;font-size:14px;background:#121b19;border-color:#2c3b37;color:#c4d3cf}
+html.app .bar .btn[aria-pressed=true]{background:#ff7a59;border-color:#ff7a59;color:#0b1211}
+html.app .layers{margin:10px 14px 0;background:#121b19;border:1px solid #22302c}
+html.app .side{padding:12px 14px 0}
+html.app .info{background:#121b19;color:#eef3f1;border:1px solid #22302c;border-radius:22px;min-height:0}
+html.app .info .k{color:#8fa6a0}html.app .info .sub{color:#ff9b80}html.app .info h3{font-size:20px}
+html.app .legend,html.app .quiz{background:#121b19;border:1px solid #22302c}
+html.app .nav{border-color:var(--line)}
+
+.mvbar{display:flex;align-items:center;gap:10px;margin-top:10px}.mvbar input{flex:1}.mvbar b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}

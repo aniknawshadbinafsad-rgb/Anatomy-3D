@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scalp ও face 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Scalp ও face <span style="font-weight:500;opacity:.8">· 3D অ্যাটলাস</span></h1>
+  <p class="lead">Facial expression-এর muscle, scalp-এর পাঁচ স্তর, facial nerve-এর শাখা, sensory এলাকা, artery ও vein, danger area; skin আর muscle স্ক্যান থেকে।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="mus" aria-pressed="true">Muscle</button>
+     <button class="btn" data-mode="parts" aria-pressed="false">অঞ্চল</button>
+     <button class="btn" data-mode="scalp" aria-pressed="false">Scalp-এর স্তর</button>
+     <button class="btn" data-mode="motor" aria-pressed="false">Facial nerve</button>
+     <button class="btn" data-mode="sens" aria-pressed="false">Sensory nerve</button>
+     <button class="btn" data-mode="blood" aria-pressed="false">Artery ও vein</button>
+     <button class="btn" data-mode="danger" aria-pressed="false">Danger area</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="lat">ডান পাশ</button>
+     <button class="btn" data-view="latL">বাঁ পাশ</button>
+     <button class="btn" data-view="aobl">সামনে-ডানে</button>
+     <button class="btn" data-view="post">পেছনে</button>
+     <button class="btn" data-view="sup">উপরে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#d1495b"></i>Facial expression-এর muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="mast"><i class="dot" style="background:#8e2a23"></i>Masseter, temporalis</label>
+     <label class="tog"><input type="checkbox" data-layer="neckm"><i class="dot" style="background:#7f5539"></i>SCM, trapezius</label>
+     <label class="tog"><input type="checkbox" data-layer="bone"><i class="dot" style="background:#ece4d4"></i>খুলি ও mandible</label>
+     <label class="tog"><input type="checkbox" data-layer="ctx"><i class="dot" style="background:#f4f1ea"></i>Eyeball, auricle, nasal cartilage</label>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>Facial nerve (motor)</label>
+     <label class="tog"><input type="checkbox" data-layer="sens"><i class="dot" style="background:#ffd166"></i>Sensory nerve</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>Artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>Vein</label>
+     <label class="tog"><input type="checkbox" data-layer="deep"><i class="dot" style="background:#4a78e0"></i>Cavernous sinus পর্যন্ত গভীর vein</label>
+     <label class="tog"><input type="checkbox" data-layer="slab"><i class="dot" style="background:#efe6cf"></i>Scalp-এর পাঁচ স্তর</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-scalp">Scalp</a><a href="#s-mus">Muscle ও facial nerve</a><a href="#s-sens">Nerve ও নালী</a><a href="#s-app">Applied ও viva</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-scalp"><div class="wrap two">
+ <div>
+  <h2>Scalp: পাঁচ স্তর (S-C-A-L-P)</h2>
+  <ul>
+   <li><b>S, Skin:</b> পুরু, চুল আর sebaceous gland-এ ভরা; sebaceous cyst সাধারণ।</li>
+   <li><b>C, dense Connective tissue:</b> artery, vein, nerve এখানে। Vessel-এর দেয়াল আঁশের সাথে লাগানো, তাই কাটলে চুপসে যায় না, প্রচুর রক্ত পড়ে।</li>
+   <li><b>A, Aponeurosis (galea):</b> frontalis আর occipitalis-এর মাঝের চাদর। আড়াআড়ি কাটলে ক্ষত হাঁ হয়।</li>
+   <li><b>L, Loose areolar tissue:</b> "dangerous area"। Emissary vein দিয়ে সংক্রমণ খুলির ভেতরে যেতে পারে; এখানকার রক্ত নেমে black eye।</li>
+   <li><b>P, Pericranium:</b> suture-এ লেগে থাকে, তাই cephalhaematoma একটা হাড়ে সীমাবদ্ধ।</li>
+  </ul>
+  <p>প্রথম তিন স্তর শক্তভাবে জোড়া, একসাথে নড়ে। Surgery-তে flap চতুর্থ স্তরে ওঠে।</p>
+ </div>
+ <div>
+  <h2>Scalp-এর রক্ত, nerve, lymph</h2>
+  <ul>
+   <li><b>Artery (প্রতি পাশে ৫টা):</b> supratrochlear, supraorbital (internal carotid থেকে); superficial temporal, posterior auricular, occipital (external carotid থেকে)। সব নিচ থেকে উপরে ওঠে আর একে অন্যের সাথে মেলে।</li>
+   <li><b>Vein:</b> artery-র সঙ্গী; emissary vein দিয়ে dural venous sinus-এর সাথে যুক্ত।</li>
+   <li><b>Sensory nerve:</b> সামনে supratrochlear, supraorbital (V1); পাশে zygomaticotemporal (V2), auriculotemporal (V3); পেছনে lesser occipital, greater occipital, third occipital।</li>
+   <li><b>Motor:</b> facial nerve-এর temporal শাখা (frontalis), posterior auricular শাখা (occipitalis)।</li>
+   <li><b>Lymph:</b> সামনে parotid (preauricular), পাশে-পেছনে mastoid, পেছনে occipital node।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-mus"><div class="wrap two">
+ <div>
+  <h2>Muscles of facial expression</h2>
+  <ul>
+   <li><b>Scalp:</b> occipitofrontalis (frontal আর occipital belly), temporoparietalis।</li>
+   <li><b>চোখের চারপাশ:</b> orbicularis oculi (orbital, palpebral, lacrimal অংশ), corrugator supercilii।</li>
+   <li><b>নাক:</b> procerus, nasalis, depressor septi।</li>
+   <li><b>মুখের চারপাশ:</b> orbicularis oris; উপরের দল levator labii superioris alaeque nasi, levator labii superioris, zygomaticus minor ও major, levator anguli oris; পাশে risorius; নিচের দল depressor anguli oris, depressor labii inferioris, mentalis; গভীরে buccinator।</li>
+   <li><b>ঘাড়:</b> platysma।</li>
+  </ul>
+  <p>সব second pharyngeal arch থেকে, তাই সবার nerve facial। সবাই superficial fascia-য়, অন্তত এক মাথা skin-এ লাগে।</p>
+ </div>
+ <div>
+  <h2>Facial nerve-এর পাঁচ শাখা</h2>
+  <ul>
+   <li><b>Temporal:</b> frontalis, corrugator, orbicularis oculi-র উপরের অংশ।</li>
+   <li><b>Zygomatic:</b> orbicularis oculi।</li>
+   <li><b>Buccal:</b> buccinator, ঠোঁট আর নাকের muscle।</li>
+   <li><b>Marginal mandibular:</b> নিচের ঠোঁট আর chin-এর muscle।</li>
+   <li><b>Cervical:</b> platysma।</li>
+  </ul>
+  <p>Stylomastoid foramen থেকে বের হয়ে parotid-এর ভেতরে ভাগ হয়। মনে রাখার উপায়: "Ten Zebras Bit My Cat"।</p>
+ </div>
+</div></section>
+<section class="band sec" id="s-sens"><div class="wrap two">
+ <div>
+  <h2>Face-এর sensory supply</h2>
+  <ul>
+   <li><b>V1 (ophthalmic):</b> supratrochlear, supraorbital, infratrochlear, external nasal, lacrimal। কপাল, উপরের পাতা, নাকের dorsum।</li>
+   <li><b>V2 (maxillary):</b> infraorbital, zygomaticofacial, zygomaticotemporal। নিচের পাতা, গালের সামনে, নাকের পাশ, উপরের ঠোঁট।</li>
+   <li><b>V3 (mandibular):</b> mental, buccal, auriculotemporal। নিচের ঠোঁট, chin, গালের নিচে, temple-এর পেছন।</li>
+   <li><b>Great auricular (C2, C3):</b> angle of mandible আর parotid-এর ওপরের skin।</li>
+  </ul>
+  <p>Facial nerve face-এর skin-এ sensory দেয় না।</p>
+ </div>
+ <div>
+  <h2>Face-এর artery আর vein</h2>
+  <ul>
+   <li><b>Facial artery:</b> masseter-এর সামনের কিনারায় mandible পার হয় (নাড়ি পাওয়া যায়), এঁকেবেঁকে মুখের কোণ আর নাকের পাশ দিয়ে medial canthus পর্যন্ত। শাখা inferior labial, superior labial, lateral nasal; শেষে angular artery।</li>
+   <li><b>Superficial temporal artery:</b> tragus-এর সামনে নাড়ি; transverse facial শাখা দেয়।</li>
+   <li><b>Facial vein:</b> angular vein থেকে শুরু, artery-র পেছনে সোজা নামে, internal jugular-এ মেশে। Valve নেই।</li>
+   <li><b>Lymph:</b> বেশিরভাগ submandibular node-এ; chin আর নিচের ঠোঁটের মাঝ submental-এ; কপাল আর চোখের পাশ parotid node-এ।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-app"><div class="wrap two">
+ <div>
+  <h2>Applied</h2>
+  <ul>
+   <li><b>Danger area of face:</b> নাকের root থেকে দুই মুখের কোণ পর্যন্ত ত্রিভুজ। সংক্রমণ angular আর superior ophthalmic vein, বা deep facial vein আর pterygoid plexus দিয়ে cavernous sinus-এ যেতে পারে।</li>
+   <li><b>Bell's palsy:</b> stylomastoid foramen-এ facial nerve আক্রান্ত। একই পাশের কপাল কোঁচকানো যায় না, চোখ বন্ধ হয় না, মুখ অন্য পাশে বেঁকে যায়, গালে খাবার জমে। Upper motor neuron lesion-এ কপাল বেঁচে যায়, কারণ কপালের অংশ দুই দিকের cortex থেকে আসে।</li>
+   <li><b>Scalp-এর ক্ষত:</b> প্রচুর রক্ত পড়ে; galea কাটা থাকলে ক্ষত হাঁ হয়; চাপ দিয়ে রক্ত থামে।</li>
+   <li><b>Black eye:</b> loose areolar layer-এর রক্ত নেমে চোখের পাতায় জমে।</li>
+   <li><b>Trigeminal neuralgia:</b> V2 বা V3-এর এলাকায় হঠাৎ তীব্র ব্যথা।</li>
+   <li><b>Herpes zoster ophthalmicus:</b> নাকের আগায় ফোসকা মানে nasociliary আক্রান্ত, তাই চোখও ঝুঁকিতে।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Viva</h2>
+ <details><summary>Scalp-এর কোন স্তরকে dangerous area বলে, কেন?</summary><p>চতুর্থ স্তর, loose areolar tissue। Emissary vein দিয়ে এখানকার সংক্রমণ খুলির ভেতরের sinus-এ যেতে পারে, আর পুঁজ বা রক্ত সহজে ছড়ায়।</p></details>
+ <details><summary>Scalp-এর ক্ষতে রক্ত বেশি পড়ে কেন?</summary><p>Vessel-এর দেয়াল dense connective tissue-এর আঁশে আটকানো, তাই কাটলে চুপসে বন্ধ হয় না; আর artery-গুলো একে অন্যের সাথে প্রচুর মেলে।</p></details>
+ <details><summary>Buccinator-এর nerve কী?</summary><p>Motor: facial nerve-এর buccal শাখা। V3-এর buccal nerve শুধু sensory।</p></details>
+ <details><summary>Face-এর কোন অংশ trigeminal দেয় না?</summary><p>Angle of mandible আর parotid-এর ওপরের skin: great auricular (C2, C3)।</p></details>
+ <details><summary>Facial artery-র নাড়ি কোথায় পাওয়া যায়?</summary><p>Masseter-এর সামনের কিনারায়, mandible-এর নিচের কিনারার ওপর।</p></details>
+ <details><summary>Facial vein কেন বিপজ্জনক?</summary><p>Valve নেই, আর angular ও deep facial vein দিয়ে cavernous sinus-এর সাথে যুক্ত।</p></details>
+ <details><summary>Bell's palsy-তে কোন লক্ষণগুলো?</summary><p>একই পাশে কপাল সমান, চোখ বন্ধ হয় না, nasolabial fold মুছে যায়, মুখের কোণ নামে, গালে খাবার জমে।</p></details>
+ </div>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i>, Head &amp; Neck (খণ্ড ৩): scalp ও face অধ্যায়। নিজের ভাষায় লেখা; পৃষ্ঠা নম্বর মিলিয়ে নিতে হবে।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। Skin, facial expression-এর muscle, masseter, temporalis, SCM, trapezius, খুলি, eyeball, auricle আর nasal cartilage স্ক্যানের। Nerve, artery আর vein-এর পথ স্কিম্যাটিক, muscle আর হাড়ের আসল জায়গা ধরে বসানো। Scalp-এর স্তর আর sensory এলাকার সীমা স্কিম্যাটিক।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

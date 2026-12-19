@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zygomatic bone 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Zygomatic bone (ডান) <span style="font-weight:500;opacity:.8">· গালের হাড়</span></h1>
+  <p class="lead">আসল মানুষের স্ক্যান থেকে নেওয়া ডান zygomatic bone, সাথে masseter, zygomaticus আর পাশের হাড়। লেখা A.K. Datta (Head &amp; Neck) অনুযায়ী।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="true">অংশ</button>
+     <button class="btn" data-mode="lm" aria-pressed="false">landmark</button>
+     <button class="btn" data-mode="att" aria-pressed="false">muscle</button>
+     <button class="btn" data-mode="art" aria-pressed="false">জোড়া</button>
+     <button class="btn" data-mode="rel" aria-pressed="false">আশেপাশে</button>
+     <button class="btn" data-mode="nv" aria-pressed="false">nerve ও নালী</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="post">পেছনে</button>
+     <button class="btn" data-view="lat">বাইরে থেকে</button>
+     <button class="btn" data-view="med">ভেতর থেকে</button>
+     <button class="btn" data-view="sup">উপর থেকে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>nerve (স্কিম্যাটিক)</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>vein ও sinus</label>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#d1495b"></i>muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="vert"><i class="dot" style="background:#d9d0bd"></i>পাশের হাড়</label>
+     <label class="tog"><input type="checkbox" data-layer="skull"><i class="dot" style="background:#e8e0cc"></i>খুলির বাকি হাড়</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-gen">সাধারণ</a><a href="#s-feat">বৈশিষ্ট্য</a><a href="#s-art">জোড়া ও muscle</a><a href="#s-dev">clinical</a><a href="#s-viva">ভাইভা</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-gen"><div class="wrap two">
+ <div>
+  <h2>সাধারণ</h2>
+  <ul>
+   <li>জোড়া হাড়, গালের উঁচু অংশ। Orbit-এর বাইরের দেয়াল আর মেঝের অংশ, temporal আর infratemporal fossa-র সামনের সীমা।</li>
+   <li>জোড়া: frontal, sphenoid (greater wing), temporal, maxilla।</li>
+   <li>তিন ছিদ্র: zygomatico-orbital (orbit-এ), zygomaticofacial (মুখে), zygomaticotemporal (temporal fossa-য়); zygomatic nerve-এর শাখা।</li>
+  </ul>
+  <p class="ref">Datta, Head &amp; Neck: osteology (পৃষ্ঠা নম্বর মেলানো বাকি)</p>
+ </div>
+ <div>
+  <h2>অংশ</h2>
+  <ul>
+   <li><b>Body:</b> চতুর্ভুজ উঁচু অংশ, গালের প্রধান উঁচু জায়গা। বাইরের পৃষ্ঠে zygomaticofacial foramen; সামনে-নিচে maxilla-র zygomatic process-এর সাথে। নিচের কিনারায় masseter।</li>
+   <li><b>Frontal process:</b> উপরে frontal-এর zygomatic process পর্যন্ত; orbit-এর বাইরের কিনারা। পেছনের কিনারায় marginal tubercle (temporal fascia); ভেতরে orbit-এর দিকে marginal-এর পেছনে Whitnall's tubercle (lateral palpebral ligament)।</li>
+   <li><b>Temporal process:</b> পেছনে temporal-এর zygomatic process-এর সাথে zygomatic arch। উপরের কিনারায় temporal fascia, নিচে masseter।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-feat"><div class="wrap two">
+ <div>
+  <h2>তিন পৃষ্ঠ</h2>
+  <ul>
+   <li><b>Lateral:</b> উত্তল, চামড়ার নিচে; zygomaticofacial foramen; zygomaticus major ও minor।</li>
+   <li><b>Temporal:</b> পেছনে-ভেতরে অবতল; temporal fossa আর infratemporal fossa-র সামনের দেয়াল; zygomaticotemporal foramen।</li>
+   <li><b>Orbital:</b> মসৃণ অবতল; orbit-এর বাইরের দেয়াল আর মেঝের সামনে-বাইরের অংশ; zygomatico-orbital foramen।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>ডান না বাম</h2>
+  <ul>
+   <li>অবতল orbital margin সামনে-উপরে, frontal process উপরে।</li>
+   <li>Temporal process পেছনে; উত্তল lateral পৃষ্ঠ বাইরে।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-art"><div class="wrap two">
+ <div>
+  <h2>জোড়া</h2>
+  <table class="cmp"><thead><tr><th>জোড়া</th><th>কোথায়</th></tr></thead><tbody><tr><td>Frontozygomatic suture</td><td>Frontal-এর zygomatic process আর zygomatic-এর frontal process; orbit-এর বাইরের কিনারায় হাতে অনুভব করা যায়।</td></tr><tr><td>Zygomaticotemporal suture</td><td>Zygomatic-এর temporal process আর temporal-এর zygomatic process; zygomatic arch-এর মাঝখানে।</td></tr><tr><td>Sphenozygomatic suture</td><td>Zygomatic-এর frontal process-এর পেছনের কিনারা আর greater wing (orbit-এর বাইরের দেয়ালে)।</td></tr><tr><td>Zygomaticomaxillary suture</td><td>Zygomatic-এর body আর maxilla-র zygomatic process; orbit-এর নিচের কিনারা থেকে নিচে নামে।</td></tr></tbody></table>
+ </div>
+ <div>
+  <h2>muscle-এর attachment</h2>
+  <table class="cmp"><thead><tr><th>muscle</th><th>কোথায়</th></tr></thead><tbody id="tbl-att"></tbody></table>
+  <p class="note">Temporal fascia frontal process-এর পেছনের কিনারা আর arch-এর উপরের কিনারায় লাগে; lateral palpebral ligament Whitnall's tubercle-এ। দুটোই স্ক্যানে নেই।</p>
+ </div>
+</div></section>
+<section class="band sec" id="s-dev"><div class="wrap two">
+ <div>
+  <h2>Development আর ossification</h2>
+  <ul>
+   <li>Membrane-এ ossification, সাধারণত একটা center ৮ম সপ্তাহে।</li>
+   <li>কখনো দুই ভাগে আলাদা থাকে (os japonicum)।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>clinical</h2>
+  <ul>
+   <li><b>Zygomaticomaxillary complex (tripod) fracture:</b> frontozygomatic suture, zygomatic arch আর zygomaticomaxillary suture তিন জায়গায় ভাঙে; গাল বসে যায়, infraorbital nerve-এর এলাকা অবশ, চোখ নিচে নামতে পারে।</li>
+   <li><b>Zygomatic arch fracture:</b> ভাঙা অংশ coronoid process চাপলে মুখ খুলতে কষ্ট (trismus)।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-viva"><div class="wrap">
+<h2>ভাইভায় যা জিজ্ঞেস করে</h2>
+ <details><summary>Zygomatic কোন কোন হাড়ের সাথে জোড়া?</summary><p>Frontal, sphenoid, temporal, maxilla।</p></details>
+ <details><summary>Zygomatic arch কী দিয়ে গড়া?</summary><p>Zygomatic-এর temporal process আর temporal-এর zygomatic process।</p></details>
+ <details><summary>Whitnall's tubercle-এ কী লাগে?</summary><p>Lateral palpebral ligament।</p></details>
+ <details><summary>Masseter কোথা থেকে ওঠে?</summary><p>Zygomatic arch-এর নিচের কিনারা আর ভেতরের পৃষ্ঠ, আর maxilla-র zygomatic process।</p></details>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i> (Head &amp; Neck), Osteology। এই খণ্ডের পৃষ্ঠা নম্বর এখনো মেলানো হয়নি, বইয়ের সাথে মিলিয়ে নিন।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। হাড়, landmark, বড় ছিদ্র আর জোড়ার তল মেশ থেকে মাপা। muscle-এর attachment: স্ক্যানের muscle যেখানে হাড় ছোঁয়, বইয়ে বলা হাড়ের ভেতরে। ছোট ছিদ্র, nerve আর ছোট রক্তনালী স্ক্যানে নেই, সেগুলো শুধু লেখায়।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

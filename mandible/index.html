@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mandible 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>নিচের চোয়াল <span style="font-weight:500;opacity:.8">· Mandible</span></h1>
+  <p class="lead">আসল মানুষের স্ক্যান থেকে নেওয়া mandible আর নিচের দাঁত, সাথে আসল চিবানোর আর মুখের মেঝের muscle, আর TMJ-তে খুলির বাকি অংশ। লেখা A.K. Datta (Head &amp; Neck) অনুযায়ী।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="true">অংশ</button>
+     <button class="btn" data-mode="lm" aria-pressed="false">landmark</button>
+     <button class="btn" data-mode="inner" aria-pressed="false">ভেতরের পৃষ্ঠ</button>
+     <button class="btn" data-mode="att" aria-pressed="false">muscle</button>
+     <button class="btn" data-mode="joint" aria-pressed="false">joint</button>
+     <button class="btn" data-mode="nv" aria-pressed="false">nerve ও নালী</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="lat">বাইরে থেকে</button>
+     <button class="btn" data-view="med">ভেতর থেকে</button>
+     <button class="btn" data-view="sup">উপর থেকে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+     <button class="btn" data-view="post">পেছনে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>nerve (স্কিম্যাটিক)</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>vein ও sinus</label>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#d1495b"></i>muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="vert"><i class="dot" style="background:#d9d0bd"></i>পাশের হাড়</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-gen">সাধারণ</a><a href="#s-ramus">Ramus ও বয়স</a><a href="#s-att">attachment</a><a href="#s-viva">ভাইভা</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-gen"><div class="wrap two">
+ <div>
+  <h2>সাধারণ</h2>
+  <ul>
+   <li>মুখের সবচেয়ে বড় আর সবচেয়ে শক্ত হাড়; খুলির একমাত্র নড়া হাড় (TMJ দিয়ে)।</li>
+   <li>দুই অংশ: ঘোড়ার খুরের মতো <b>body</b> আর দুই পাশে খাড়া <b>ramus</b>।</li>
+   <li>Ramus-এর উপরে দুই process: সামনে <b>coronoid</b>, পেছনে <b>condylar</b> (head ও neck); মাঝে mandibular notch।</li>
+   <li><b>পাশ চেনা:</b> body সামনে, ramus পেছনে-উপরে; দাঁতের সারি উপরে; mylohyoid line ভেতরে।</li>
+  </ul>
+  <p class="ref">Datta, Head &amp; Neck: osteology (পৃষ্ঠা নম্বর মেলানো বাকি)</p>
+ </div>
+ <div>
+  <h2>Body</h2>
+  <ul>
+   <li><b>বাইরের পৃষ্ঠ:</b> symphysis menti, mental protuberance আর mental tubercle; second premolar-এর নিচে mental foramen (mental nerve ও vessels); oblique line।</li>
+   <li><b>ভেতরের পৃষ্ঠ:</b> genial tubercle (উপরে genioglossus, নিচে geniohyoid); mylohyoid line; তার উপরে sublingual fossa, নিচে submandibular fossa; digastric fossa।</li>
+   <li><b>উপরের কিনারা:</b> alveolar part, ১৬টা দাঁত।</li>
+   <li><b>নিচের কিনারা (base):</b> মোটা, গোল; platysma লাগে; masseter-এর সামনে facial artery পেরিয়ে যায়।</li>
+  </ul>
+
+ </div>
+</div></section>
+<section class="band sec" id="s-ramus"><div class="wrap two">
+ <div>
+  <h2>Ramus</h2>
+  <ul>
+   <li><b>বাইরের পৃষ্ঠ:</b> প্রায় পুরোটা masseter।</li>
+   <li><b>ভেতরের পৃষ্ঠ:</b> মাঝখানে mandibular foramen (inferior alveolar nerve ও vessels); সামনে lingula (sphenomandibular ligament); foramen থেকে নিচে-সামনে mylohyoid groove (nerve to mylohyoid); নিচে-পেছনে medial pterygoid।</li>
+   <li><b>Coronoid process:</b> temporalis।</li>
+   <li><b>Condylar process:</b> head (TMJ), neck-এর সামনে pterygoid fovea (lateral pterygoid)।</li>
+   <li><b>Mandibular notch:</b> masseteric nerve ও vessels যায়।</li>
+   <li><b>Angle:</b> stylomandibular ligament।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>বয়সের সাথে পরিবর্তন</h2>
+  <table class="cmp"><thead><tr><th></th><th>জন্মের সময়</th><th>প্রাপ্তবয়স্ক</th><th>বৃদ্ধ (দাঁতহীন)</th></tr></thead><tbody><tr><td>দুই অর্ধেক</td><td>আলাদা, symphysis-এ fibrous</td><td>প্রথম বছরে মিশে এক হাড়</td><td>এক হাড়</td></tr><tr><td>Angle</td><td>খুব ভোঁতা (প্রায় ১৭৫°)</td><td>প্রায় ১১০–১২০°</td><td>আবার ভোঁতা (প্রায় ১৪০°)</td></tr><tr><td>Mental foramen</td><td>নিচের কিনারার কাছে</td><td>Body-র মাঝ উচ্চতায়</td><td>উপরের কিনারার কাছে</td></tr><tr><td>Mandibular canal</td><td>নিচের কিনারার কাছে</td><td>Mylohyoid line-এর সমান্তরালে</td><td>উপরের কিনারার কাছে</td></tr><tr><td>Condyle</td><td>Body-র প্রায় সমান উচ্চতায়</td><td>উপরে উঠে আসে</td><td>পেছনে হেলে পড়ে</td></tr></tbody></table>
+  <p><b>Ossification:</b> clavicle-এর পরে শরীরের দ্বিতীয় হাড় যা ossify হয় (গর্ভের প্রায় ৬ষ্ঠ সপ্তাহে), Meckel's cartilage-এর বাইরের দিকে membrane থেকে; condyle আর coronoid-এর অংশে secondary cartilage।</p>
+ </div>
+</div></section>
+<section class="band sec" id="s-att"><div class="wrap two">
+ <div>
+  <h2>muscle-এর attachment</h2>
+  <table class="cmp"><thead><tr><th>muscle</th><th>কোথায়</th></tr></thead><tbody id="tbl-att"></tbody></table>
+  <p class="note">স্ক্যানে নেই, শুধু লেখায়: genioglossus (superior genial tubercle), depressor anguli oris আর depressor labii inferioris (oblique line), superior constrictor (mylohyoid line-এর পেছনের প্রান্ত)।</p>
+ </div>
+ <div>
+  <h2>clinical</h2>
+  <ul>
+   <li><b>Fracture:</b> সাধারণত দুই জায়গায় একসাথে ভাঙে (রিং-এর মতো হাড়), যেমন একপাশের canine-এর socket আর অন্য পাশের angle বা neck।</li>
+   <li><b>TMJ dislocation:</b> হাই তোলা বা মুখ খুব বেশি খোলায় head articular tubercle-এর সামনে চলে যায়; মুখ বন্ধ হয় না। নিচে-পেছনে চাপ দিয়ে বসানো হয়।</li>
+   <li><b>Inferior alveolar nerve block:</b> দাঁতের চিকিৎসায় mandibular foramen-এর কাছে, lingula-র উপরে ইনজেকশন।</li>
+   <li><b>Mental nerve:</b> দাঁতহীন বৃদ্ধে mental foramen উপরে চলে আসে, ফলে কৃত্রিম দাঁতের চাপে ব্যথা।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-viva"><div class="wrap">
+<h2>ভাইভায় যা জিজ্ঞেস করে</h2>
+ <details><summary>Mandibular foramen দিয়ে কী ঢোকে?</summary><p>Inferior alveolar nerve ও vessels; mandibular canal হয়ে নিচের দাঁতে যায়, mental foramen দিয়ে mental nerve হয়ে বের হয়।</p></details>
+ <details><summary>Lingula-তে কী লাগে?</summary><p>Sphenomandibular ligament।</p></details>
+ <details><summary>Pterygoid fovea কোথায়, কী লাগে?</summary><p>Neck-এর সামনে; lateral pterygoid।</p></details>
+ <details><summary>Genial tubercle-এ কী লাগে?</summary><p>উপরে genioglossus, নিচে geniohyoid।</p></details>
+ <details><summary>Mylohyoid line-এর উপরে আর নিচে কী থাকে?</summary><p>উপরে সামনে sublingual fossa (sublingual gland), নিচে পেছনে submandibular fossa (submandibular gland)।</p></details>
+ <details><summary>Mandible-এর কোন হাড়ের পরে ossify হয়?</summary><p>Clavicle-এর পরে; শরীরের দ্বিতীয়।</p></details>
+ <details><summary>মুখ খোলায় কোন muscle?</summary><p>Lateral pterygoid (প্রধান), সাথে digastric, mylohyoid, geniohyoid।</p></details>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i> (Head &amp; Neck), Osteology। এই খণ্ডের পৃষ্ঠা নম্বর এখনো মেলানো হয়নি, বইয়ের সাথে মিলিয়ে নিন।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। হাড়, landmark, বড় ছিদ্র আর জোড়ার তল মেশ থেকে মাপা। muscle-এর attachment: স্ক্যানের muscle যেখানে হাড় ছোঁয়, বইয়ে বলা হাড়ের ভেতরে। ছোট ছিদ্র, nerve আর ছোট রক্তনালী স্ক্যানে নেই, সেগুলো শুধু লেখায়।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mouth ও tongue 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Mouth ও tongue <span style="font-weight:500;opacity:.8">· 3D অ্যাটলাস</span></h1>
+  <p class="lead">Tongue-এর অংশ আর papilla, sensory আর স্বাদের এলাকা, extrinsic muscle, মুখের মেঝের gland, duct আর nerve, দাঁত, hard আর soft palate।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="true">Tongue-এর অংশ</button>
+     <button class="btn" data-mode="sens" aria-pressed="false">Sensory ও স্বাদ</button>
+     <button class="btn" data-mode="mus" aria-pressed="false">Muscle</button>
+     <button class="btn" data-mode="floor" aria-pressed="false">মুখের মেঝে</button>
+     <button class="btn" data-mode="teeth" aria-pressed="false">দাঁত</button>
+     <button class="btn" data-mode="palate" aria-pressed="false">Palate</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="lat">ডান পাশ</button>
+     <button class="btn" data-view="sup">ওপর থেকে</button>
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="aobl">সামনে-ডানে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+     <button class="btn" data-view="post">পেছন থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="bone"><i class="dot" style="background:#ece4d4"></i>Mandible, hard palate, hyoid</label>
+     <label class="tog"><input type="checkbox" data-layer="teeth"><i class="dot" style="background:#fbf8f0"></i>দাঁত</label>
+     <label class="tog"><input type="checkbox" data-layer="gum"><i class="dot" style="background:#e8a0a0"></i>মাড়ি</label>
+     <label class="tog"><input type="checkbox" data-layer="palate"><i class="dot" style="background:#e5989b"></i>Soft palate</label>
+     <label class="tog"><input type="checkbox" data-layer="pap"><i class="dot" style="background:#f7c6c7"></i>Circumvallate papilla</label>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#c1121f"></i>জিহ্বার extrinsic muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="floorm"><i class="dot" style="background:#bc6c25"></i>মেঝের muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="gland"><i class="dot" style="background:#d4a5c9"></i>Salivary gland ও duct</label>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>Nerve</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>Artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>Vein</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-tg">Tongue ও muscle</a><a href="#s-nv">Nerve ও মেঝে</a><a href="#s-pt">দাঁত ও palate</a><a href="#s-app">Applied ও viva</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-tg"><div class="wrap two">
+ <div>
+  <h2>Tongue</h2>
+  <ul>
+   <li><b>দুই অংশ:</b> oral (সামনের দুই-তৃতীয়াংশ) আর pharyngeal (পেছনের এক-তৃতীয়াংশ); মাঝে V-এর মতো sulcus terminalis, চূড়ায় foramen caecum।</li>
+   <li><b>Papilla:</b> filiform, fungiform, foliate, circumvallate (sulcus-এর সামনে ৮-১২টা)।</li>
+   <li><b>Pharyngeal part:</b> lingual tonsil; পেছনে vallecula।</li>
+   <li><b>Inferior surface:</b> frenulum, deep lingual vein, sublingual papilla।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Muscle</h2>
+  <ul>
+   <li><b>Intrinsic:</b> superior আর inferior longitudinal, transverse, vertical; আকার বদলায়।</li>
+   <li><b>Genioglossus:</b> জিভ বের করে; safety muscle।</li>
+   <li><b>Hyoglossus:</b> নামায়। <b>Styloglossus:</b> ওপরে-পেছনে টানে। <b>Palatoglossus:</b> পেছন তোলে।</li>
+   <li><b>Nerve:</b> palatoglossus (vagus) বাদে সব hypoglossal।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-nv"><div class="wrap two">
+ <div>
+  <h2>Nerve, রক্ত, lymph</h2>
+  <ul>
+   <li><b>সামনের দুই-তৃতীয়াংশ:</b> সাধারণ অনুভূতি lingual (V3), স্বাদ chorda tympani (VII)।</li>
+   <li><b>পেছনের এক-তৃতীয়াংশ:</b> দুটোই glossopharyngeal (IX), circumvallate সহ।</li>
+   <li><b>Vallecula-র কাছে:</b> internal laryngeal (X)।</li>
+   <li><b>Artery:</b> lingual (external carotid থেকে), hyoglossus-এর ভেতরে।</li>
+   <li><b>Lymph:</b> ডগা submental, পাশ submandibular, মাঝ দুই দিকের deep cervical, পেছন jugulo-omohyoid।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>মুখের মেঝে আর salivary gland</h2>
+  <ul>
+   <li><b>Hyoglossus-এর ওপরে (ওপর থেকে নিচে):</b> lingual nerve, submandibular ganglion, submandibular duct, hypoglossal nerve।</li>
+   <li><b>Submandibular gland:</b> superficial আর deep অংশ, mylohyoid-এর পেছনের কিনারা ঘুরে।</li>
+   <li><b>Wharton's duct:</b> sublingual papilla-য়; lingual nerve দুবার পার হয়।</li>
+   <li><b>Sublingual gland:</b> sublingual fold-এ অনেক ছোট duct।</li>
+   <li><b>Secretomotor:</b> chorda tympani থেকে submandibular ganglion।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-pt"><div class="wrap two">
+ <div>
+  <h2>দাঁত</h2>
+  <ul>
+   <li><b>স্থায়ী:</b> প্রতি চতুর্ভাগে ২ incisor, ১ canine, ২ premolar, ৩ molar; মোট ৩২।</li>
+   <li><b>দুধ দাঁত:</b> ২ incisor, ১ canine, ২ molar; মোট ২০।</li>
+   <li><b>Nerve:</b> ওপরে superior alveolar (V2), নিচে inferior alveolar (V3)।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Palate</h2>
+  <ul>
+   <li><b>Hard palate:</b> maxilla-র palatine process আর palatine-এর horizontal plate।</li>
+   <li><b>Soft palate:</b> tensor veli palatini (V3), levator veli palatini, palatoglossus, palatopharyngeus, musculus uvulae (vagus)।</li>
+   <li><b>কাজ:</b> গেলার সময় nasopharynx বন্ধ।</li>
+   <li><b>Vagus অবশ:</b> uvula সুস্থ দিকে সরে।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-app"><div class="wrap two">
+ <div>
+  <h2>Applied</h2>
+  <ul>
+   <li><b>Hypoglossal palsy:</b> জিভ বের করলে অবশ দিকে বেঁকে।</li>
+   <li><b>অজ্ঞান রোগী:</b> জিহ্বা পেছনে পড়ে শ্বাসনালী আটকায়; jaw thrust।</li>
+   <li><b>Sublingual ওষুধ:</b> পাতলা mucosa আর deep lingual vein দিয়ে দ্রুত শোষণ।</li>
+   <li><b>Tongue-tie:</b> ছোট frenulum।</li>
+   <li><b>Submandibular calculus:</b> duct ওপরের দিকে, লালা ঘন।</li>
+   <li><b>Ranula:</b> sublingual gland-এর cyst।</li>
+   <li><b>Tongue cancer:</b> মাঝের অংশের lymph দুই দিকে যায়।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Viva</h2>
+ <details><summary>জিহ্বার কোন muscle-এর nerve hypoglossal নয়?</summary><p>Palatoglossus; vagus (pharyngeal plexus)।</p></details>
+ <details><summary>সামনের দুই-তৃতীয়াংশের স্বাদ কোন nerve?</summary><p>Chorda tympani (VII), lingual nerve-এর সাথে চলে।</p></details>
+ <details><summary>Circumvallate papilla-র nerve?</summary><p>Glossopharyngeal।</p></details>
+ <details><summary>Hyoglossus-এর বাইরের পৃষ্ঠে কী কী?</summary><p>Lingual nerve, submandibular ganglion, submandibular duct, hypoglossal nerve।</p></details>
+ <details><summary>Lingual artery কোথায় থাকে?</summary><p>Hyoglossus-এর ভেতরে।</p></details>
+ <details><summary>Genioglossus-কে safety muscle কেন বলে?</summary><p>জিহ্বা সামনে রেখে শ্বাসনালী খোলা রাখে।</p></details>
+ <details><summary>Submandibular duct কোথায় খোলে?</summary><p>Frenulum-এর পাশে sublingual papilla-য়।</p></details>
+ <details><summary>Foramen caecum-এর গুরুত্ব?</summary><p>Thyroglossal duct-এর শুরু; thyroid এখান থেকে নামে।</p></details>
+ </div>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i>, Head &amp; Neck (খণ্ড ৩): mouth, tongue আর palate অধ্যায়। নিজের ভাষায় লেখা; পৃষ্ঠা নম্বর মিলিয়ে নিতে হবে।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। দাঁত, মাড়ি, mandible, palate-এর হাড়, hyoid, mylohyoid, geniohyoid আর digastric স্ক্যানের। Tongue, soft palate, extrinsic muscle আর salivary gland স্ক্যানে নেই: মুখের আসল সীমার ভেতরে বইয়ের আকারে বানানো। Nerve, artery আর duct-এর পথ স্কিম্যাটিক।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

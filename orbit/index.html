@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit ও eyeball 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Orbit ও eyeball <span style="font-weight:500;opacity:.8">· 3D অ্যাটলাস</span></h1>
+  <p class="lead">Eyeball, orbit-এর দেয়াল, ছয়টা extraocular muscle আর levator, তাদের কাজ, III, IV, VI আর V1-এর শাখা, ciliary ganglion, ophthalmic artery ও vein, lacrimal apparatus।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="false">Eyeball ও orbit</button>
+     <button class="btn" data-mode="mus" aria-pressed="true">Extraocular muscle</button>
+     <button class="btn" data-mode="act" aria-pressed="false">Muscle-এর কাজ</button>
+     <button class="btn" data-mode="nerve" aria-pressed="false">Nerve</button>
+     <button class="btn" data-mode="vessel" aria-pressed="false">রক্তনালী</button>
+     <button class="btn" data-mode="lacr" aria-pressed="false">Lacrimal apparatus</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="lat">ডান পাশ</button>
+     <button class="btn" data-view="sup">ওপর থেকে</button>
+     <button class="btn" data-view="aobl">সামনে-ডানে</button>
+     <button class="btn" data-view="post">পেছন থেকে</button>
+     <button class="btn" data-view="med">ভেতর থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="bone"><i class="dot" style="background:#ece4d4"></i>Orbit-এর হাড়</label>
+     <label class="tog"><input type="checkbox" data-layer="on"><i class="dot" style="background:#f2c230"></i>Optic nerve, chiasma, pituitary</label>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#c1121f"></i>Extraocular muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>III, IV, VI</label>
+     <label class="tog"><input type="checkbox" data-layer="sens"><i class="dot" style="background:#ffd166"></i>V1-এর শাখা</label>
+     <label class="tog"><input type="checkbox" data-layer="para"><i class="dot" style="background:#2ec4b6"></i>Ciliary ganglion</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>Artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>Vein</label>
+     <label class="tog"><input type="checkbox" data-layer="lacr"><i class="dot" style="background:#8ecae6"></i>Lacrimal gland ও নালী</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-orb">Orbit</a><a href="#s-mus">Muscle ও কাজ</a><a href="#s-nv">Nerve, রক্ত, lacrimal</a><a href="#s-app">Applied ও viva</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-orb"><div class="wrap two">
+ <div>
+  <h2>Orbit</h2>
+  <ul>
+   <li><b>আকার:</b> চার দেয়ালের পিরামিড; ভিত্তি সামনে, apex পেছনে optic canal-এ।</li>
+   <li><b>ছাদ:</b> frontal-এর orbital plate, sphenoid-এর lesser wing।</li>
+   <li><b>মেঝে:</b> maxilla, zygomatic, palatine; blow-out fracture এখানে।</li>
+   <li><b>ভেতরের দেয়াল:</b> maxilla, lacrimal, ethmoid (lamina papyracea, সবচেয়ে পাতলা), sphenoid।</li>
+   <li><b>বাইরের দেয়াল:</b> zygomatic, sphenoid-এর greater wing; সবচেয়ে মজবুত।</li>
+   <li><b>অক্ষ:</b> দুই ভেতরের দেয়াল সমান্তরাল; orbit-এর অক্ষ দৃষ্টির অক্ষের সাথে ২৩° কোণে।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>খোলা পথ</h2>
+  <ul>
+   <li><b>Optic canal:</b> optic nerve, ophthalmic artery।</li>
+   <li><b>Superior orbital fissure, annulus-এর ভেতরে:</b> III-এর দুই division, nasociliary, VI।</li>
+   <li><b>Superior orbital fissure, annulus-এর বাইরে:</b> lacrimal, frontal, IV, superior ophthalmic vein।</li>
+   <li><b>Inferior orbital fissure:</b> V2-এর zygomatic আর infraorbital শাখা, inferior ophthalmic vein-এর শাখা।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-mus"><div class="wrap two">
+ <div>
+  <h2>Extraocular muscle</h2>
+  <ul>
+   <li><b>চার rectus:</b> annulus of Zinn থেকে; limbus-এর পেছনে MR ৫.৫, IR ৬.৫, LR ৬.৯, SR ৭.৭ মিমি (spiral of Tillaux)।</li>
+   <li><b>Superior oblique:</b> sphenoid-এর body থেকে trochlea, তারপর tendon পেছনে-বাইরে, equator-এর পেছনে।</li>
+   <li><b>Inferior oblique:</b> মেঝের সামনে-ভেতর থেকে, IR-এর নিচ দিয়ে, equator-এর পেছনে।</li>
+   <li><b>Levator palpebrae superioris:</b> lesser wing থেকে upper eyelid; ভেতরের smooth অংশ (Müller's) sympathetic।</li>
+   <li><b>Nerve:</b> LR6 SO4, বাকি সব 3।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>কাজ আর পরীক্ষা</h2>
+  <ul>
+   <li><b>SR:</b> ওপরে, ভেতরে, intorsion। <b>IR:</b> নিচে, ভেতরে, extorsion।</li>
+   <li><b>SO:</b> নিচে, বাইরে, intorsion। <b>IO:</b> ওপরে, বাইরে, extorsion।</li>
+   <li><b>MR:</b> ভেতরে। <b>LR:</b> বাইরে।</li>
+   <li><b>পরীক্ষা:</b> চোখ বাইরে রেখে ওপরে-নিচে = SR, IR; চোখ ভেতরে রেখে ওপরে-নিচে = IO, SO।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-nv"><div class="wrap two">
+ <div>
+  <h2>Nerve</h2>
+  <ul>
+   <li><b>III:</b> superior division SR আর LPS; inferior division MR, IR, IO আর ciliary ganglion।</li>
+   <li><b>IV:</b> SO; annulus-এর বাইরে দিয়ে।</li>
+   <li><b>VI:</b> LR; cavernous sinus-এর ভেতর দিয়ে আসে।</li>
+   <li><b>V1:</b> lacrimal, frontal (supraorbital, supratrochlear), nasociliary (long ciliary, ethmoidal, infratrochlear)।</li>
+   <li><b>Ciliary ganglion:</b> optic nerve আর LR-এর মাঝে; শুধু parasympathetic আঁশ relay হয়।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>রক্তনালী আর lacrimal</h2>
+  <ul>
+   <li><b>Ophthalmic artery:</b> ICA থেকে; central retinal artery end artery।</li>
+   <li><b>Ophthalmic vein:</b> cavernous sinus-এ; valve নেই।</li>
+   <li><b>Lacrimal gland:</b> superolateral; secretomotor facial nerve থেকে pterygopalatine ganglion হয়ে।</li>
+   <li><b>জলের পথ:</b> punctum, canaliculus, lacrimal sac, nasolacrimal duct, inferior meatus।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-app"><div class="wrap two">
+ <div>
+  <h2>Applied</h2>
+  <ul>
+   <li><b>III palsy:</b> ptosis, চোখ নিচে-বাইরে, pupil বড়, accommodation নেই।</li>
+   <li><b>IV palsy:</b> নিচে-ভেতরে তাকাতে পারে না, দুটো দেখে; মাথা উল্টো দিকে কাত।</li>
+   <li><b>VI palsy:</b> convergent squint; মাথায় চাপ বাড়লে আগে আক্রান্ত।</li>
+   <li><b>Horner's syndrome:</b> অল্প ptosis, ছোট pupil, মুখের সেই পাশ ঘামে না।</li>
+   <li><b>Blow-out fracture:</b> মেঝে ভেঙে IR বা IO আটকে যায়, ওপরে তাকাতে পারে না।</li>
+   <li><b>Papilloedema:</b> optic nerve-এর চারপাশে subarachnoid space থাকায় মাথার চাপ চোখের ভেতর পর্যন্ত আসে।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Viva</h2>
+ <details><summary>Annulus of Zinn-এর ভেতর দিয়ে কী যায়?</summary><p>Optic nerve, ophthalmic artery, III-এর দুই division, nasociliary, VI।</p></details>
+ <details><summary>Superior rectus শুধু ওপরে তোলে না কেন?</summary><p>Orbit-এর অক্ষ দৃষ্টির অক্ষের সাথে ২৩° কোণে; তাই ভেতরে ঘোরানো আর intorsion-ও হয়।</p></details>
+ <details><summary>Superior oblique-এর কাজ?</summary><p>নিচে, বাইরে, intorsion; চোখ ভেতরে থাকলে সবচেয়ে ভালো নামায়।</p></details>
+ <details><summary>Ciliary ganglion-এর তিন root?</summary><p>Motor (III, relay হয়), sensory (nasociliary), sympathetic (ICA plexus)।</p></details>
+ <details><summary>Central retinal artery বন্ধ হলে কী হয়?</summary><p>End artery, তাই হঠাৎ অন্ধত্ব।</p></details>
+ <details><summary>Nasolacrimal duct কোথায় খোলে?</summary><p>Inferior meatus-এ।</p></details>
+ <details><summary>Spiral of Tillaux কী?</summary><p>Rectus-এর insertion limbus থেকে ক্রমে দূরে: MR, IR, LR, SR।</p></details>
+ <details><summary>কোন extraocular muscle পেছন থেকে শুরু হয় না?</summary><p>Inferior oblique।</p></details>
+ </div>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i>, Head &amp; Neck (খণ্ড ৩): orbit আর eyeball অধ্যায়। নিজের ভাষায় লেখা; পৃষ্ঠা নম্বর মিলিয়ে নিতে হবে।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। Eyeball, optic nerve, chiasma, pituitary আর হাড় স্ক্যানের। Extraocular muscle, levator, lacrimal gland আর নালী স্ক্যানে নেই: আসল eyeball আর optic nerve-এর জায়গা ধরে বইয়ের মাপে বসানো। Nerve, artery আর vein-এর পথ স্কিম্যাটিক।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

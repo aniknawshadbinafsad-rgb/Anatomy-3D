@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maxilla 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Maxilla (ডান) <span style="font-weight:500;opacity:.8">· উপরের চোয়াল</span></h1>
+  <p class="lead">আসল মানুষের স্ক্যান থেকে নেওয়া ডান maxilla, সাথে মুখের আসল muscle আর পাশের হাড়। জোড়ার তল পাশের হাড় থেকে মেপে রং করা। লেখা A.K. Datta (Head &amp; Neck) অনুযায়ী।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="true">অংশ</button>
+     <button class="btn" data-mode="lm" aria-pressed="false">landmark</button>
+     <button class="btn" data-mode="att" aria-pressed="false">muscle</button>
+     <button class="btn" data-mode="art" aria-pressed="false">জোড়া</button>
+     <button class="btn" data-mode="rel" aria-pressed="false">আশেপাশে</button>
+     <button class="btn" data-mode="nv" aria-pressed="false">nerve ও নালী</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="post">পেছনে</button>
+     <button class="btn" data-view="lat">বাইরে থেকে</button>
+     <button class="btn" data-view="med">ভেতর থেকে</button>
+     <button class="btn" data-view="sup">উপর থেকে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>nerve (স্কিম্যাটিক)</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>vein ও sinus</label>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#d1495b"></i>muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="vert"><i class="dot" style="background:#d9d0bd"></i>পাশের হাড়</label>
+     <label class="tog"><input type="checkbox" data-layer="skull"><i class="dot" style="background:#e8e0cc"></i>খুলির বাকি হাড়</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-gen">সাধারণ</a><a href="#s-feat">বৈশিষ্ট্য</a><a href="#s-art">জোড়া ও muscle</a><a href="#s-dev">clinical</a><a href="#s-viva">ভাইভা</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-gen"><div class="wrap two">
+ <div>
+  <h2>সাধারণ</h2>
+  <ul>
+   <li>জোড়া হাড়; দুই maxilla মিলে উপরের চোয়াল। মুখের মাঝের অংশের কেন্দ্র।</li>
+   <li>Body আর চার process: frontal, zygomatic, alveolar, palatine।</li>
+   <li>জোড়া: frontal, ethmoid, nasal, zygomatic, lacrimal, inferior concha, palatine, vomer, অন্য maxilla; কখনো sphenoid।</li>
+   <li>Body-র ভেতরে <b>maxillary sinus</b>, সবচেয়ে বড় paranasal sinus; middle meatus-এ (hiatus semilunaris) খোলে।</li>
+  </ul>
+  <p class="ref">Datta, Head &amp; Neck: osteology (পৃষ্ঠা নম্বর মেলানো বাকি)</p>
+ </div>
+ <div>
+  <h2>অংশ</h2>
+  <ul>
+   <li><b>Body:</b> পিরামিড আকার, ভেতরে maxillary sinus। চার পৃষ্ঠ: anterior (infraorbital foramen, canine fossa), posterior বা infratemporal (maxillary tuberosity, posterior superior alveolar nerve-এর ছিদ্র), orbital (orbit-এর মেঝে, infraorbital groove), nasal (sinus-এর বড় ছিদ্র, nasolacrimal groove)।</li>
+   <li><b>Frontal process:</b> উপরে frontal হাড় পর্যন্ত; nasal হাড় আর lacrimal-এর মাঝে। বাইরে anterior lacrimal crest (medial palpebral ligament), তার পেছনে lacrimal groove (lacrimal sac)। ভেতরে middle concha-র ethmoidal crest।</li>
+   <li><b>Zygomatic process:</b> বাইরে ছোট খাড়া উঁচু অংশ, zygomatic হাড়ের সাথে। নিচে থেকে প্রথম molar পর্যন্ত zygomaticoalveolar crest (key ridge)।</li>
+   <li><b>Alveolar process:</b> নিচের বাঁকা কিনারা, আটটা দাঁতের socket। বাইরে buccinator (molar-এর সামনে)। দাঁত পড়লে এই অংশ ক্ষয়ে যায়। সীমা আনুমানিক।</li>
+   <li><b>Palatine process:</b> ভেতরে অনুভূমিক প্লেট, অন্য maxilla-র সাথে hard palate-এর সামনের ৩/৪। সামনে মধ্যরেখায় incisive fossa (nasopalatine nerve, greater palatine artery-র শেষ অংশ)। উপরে nasal cavity-র মেঝে।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-feat"><div class="wrap two">
+ <div>
+  <h2>Maxillary sinus</h2>
+  <ul>
+   <li>পিরামিড আকার; গোড়া nasal cavity-র পাশের দেয়াল, চূড়া zygomatic process-এ।</li>
+   <li>ছাদ orbit-এর মেঝে (infraorbital nerve), মেঝে alveolar process (উপরের molar আর premolar-এর শিকড়)।</li>
+   <li>মুখ উপরে, ভেতরের দেয়ালের উঁচুতে; তাই নিজে থেকে ভালো নিষ্কাশন হয় না।</li>
+  </ul>
+  <h2>ছিদ্র</h2>
+  <ul>
+   <li><b>Infraorbital foramen:</b> infraorbital nerve ও vessels।</li>
+   <li><b>Incisive canal:</b> nasopalatine nerve, greater palatine artery-র শেষ অংশ।</li>
+   <li>Greater palatine foramen maxilla আর palatine-এর মাঝে (greater palatine nerve ও vessels)।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>ডান না বাম</h2>
+  <ul>
+   <li>Alveolar process (দাঁতের সারি) নিচে, frontal process উপরে।</li>
+   <li>Palatine process ভেতরে (মধ্যরেখার দিকে) অনুভূমিক; sinus-এর বড় ছিদ্রওয়ালা nasal পৃষ্ঠ ভেতরে।</li>
+   <li>Anterior পৃষ্ঠ (infraorbital foramen) সামনে, tuberosity পেছনে। 3D-তে ডানটা।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-art"><div class="wrap two">
+ <div>
+  <h2>জোড়া</h2>
+  <table class="cmp"><thead><tr><th>জোড়া</th><th>কোথায়</th></tr></thead><tbody><tr><td>Frontomaxillary suture</td><td>Maxilla-র frontal process-এর মাথা আর frontal-এর nasal অংশ।</td></tr><tr><td>Sphenomaxillary জোড়া</td><td>স্থির জোড়া নয়: অনেকের maxilla-র পেছনের পৃষ্ঠ lateral pterygoid plate-এর সামনের কিনারা ছোঁয়, অনেকের মাঝে palatine-এর pyramidal process থাকে।</td></tr><tr><td>Ethmoidomaxillary suture</td><td>Ethmoid-এর orbital plate আর maxilla-র orbital surface (orbit-এর ভেতরের দেয়াল-মেঝের কোণ); আর nasal cavity-র পাশের দেয়ালে labyrinth আর maxilla।</td></tr><tr><td>Intermaxillary suture</td><td>দুই maxilla-র মাঝে মধ্যরেখায় (palate আর alveolar process-এ)।</td></tr><tr><td>Zygomaticomaxillary suture</td><td>Zygomatic-এর body আর maxilla-র zygomatic process; orbit-এর নিচের কিনারা থেকে নিচে নামে।</td></tr><tr><td>Nasomaxillary suture</td><td>Nasal হাড়ের বাইরের কিনারা আর maxilla-র frontal process।</td></tr><tr><td>Lacrimomaxillary suture</td><td>Lacrimal-এর সামনের আর নিচের কিনারা আর maxilla-র frontal process ও orbital surface; দুই মিলে lacrimal sac-এর fossa।</td></tr><tr><td>Palatomaxillary suture</td><td>Palatine আর maxilla: palate-এ আড়াআড়ি (horizontal plate আর palatine process), আর পাশের দেয়ালে perpendicular plate আর maxilla-র nasal surface।</td></tr><tr><td>Concha-maxilla জোড়া</td><td>Inferior concha-র উপরের কিনারা (maxillary process সহ) maxilla-র nasal surface-এর conchal crest-এ।</td></tr></tbody></table>
+  <p class="note">বইয়ে আছে কিন্তু এই স্ক্যানে ছোঁয়া পাওয়া যায়নি, তাই রং নেই: Vomer।</p>
+ </div>
+ <div>
+  <h2>muscle-এর attachment</h2>
+  <table class="cmp"><thead><tr><th>muscle</th><th>কোথায়</th></tr></thead><tbody id="tbl-att"></tbody></table>
+  <p class="note">স্ক্যানে নেই: inferior oblique (orbital surface, nasolacrimal canal-এর বাইরে), orbicularis oris-এর incisive তন্তু, medial palpebral ligament।</p>
+ </div>
+</div></section>
+<section class="band sec" id="s-dev"><div class="wrap two">
+ <div>
+  <h2>Development আর ossification</h2>
+  <ul>
+   <li>Membrane-এ ossification; প্রধান center ৬ষ্ঠ সপ্তাহে।</li>
+   <li>সামনের incisor বহনকারী অংশ <b>premaxilla</b> আলাদা center থেকে; মাঝের incisive suture শিশুর palate-এ দেখা যায়।</li>
+   <li>Maxillary sinus জন্মের সময় ছোট খাঁজ; দাঁত ওঠার সাথে বড় হয়।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>clinical</h2>
+  <ul>
+   <li><b>Cleft lip ও cleft palate:</b> premaxilla আর maxilla-র palatine process ঠিকমতো না মেশা।</li>
+   <li><b>Maxillary sinusitis:</b> মুখ উঁচুতে বলে পুঁজ জমে থাকে; উপরের দাঁতে ব্যথা মনে হয় (superior alveolar nerve)। উপরের molar তুললে oro-antral fistula হতে পারে।</li>
+   <li><b>Le Fort fracture</b> (I, II, III): মুখের মাঝের অংশের ভাঙার তিন ধরন।</li>
+   <li><b>Infraorbital nerve block:</b> foramen-এ, উপরের ঠোঁট আর গালের অপারেশনে।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-viva"><div class="wrap">
+<h2>ভাইভায় যা জিজ্ঞেস করে</h2>
+ <details><summary>Maxilla-র চার process কী?</summary><p>Frontal, zygomatic, alveolar, palatine।</p></details>
+ <details><summary>Maxillary sinus কোথায় খোলে, এর সমস্যা কী?</summary><p>Middle meatus-এ hiatus semilunaris; মুখ উঁচুতে বলে নিষ্কাশন খারাপ।</p></details>
+ <details><summary>Maxillary sinusitis-এ দাঁতে ব্যথা কেন?</summary><p>Sinus-এর মেঝে আর উপরের দাঁতের শিকড় একই superior alveolar nerve পায়।</p></details>
+ <details><summary>Maxilla কোন কোন হাড়ের সাথে জোড়া?</summary><p>Frontal, ethmoid, nasal, zygomatic, lacrimal, inferior concha, palatine, vomer, অন্য maxilla; কখনো sphenoid।</p></details>
+ <details><summary>Incisive canal দিয়ে কী যায়?</summary><p>Nasopalatine nerve আর greater palatine artery-র শেষ শাখা।</p></details>
+ <details><summary>Premaxilla কী?</summary><p>Maxilla-র সামনের অংশ, চার incisor বহন করে; আলাদা center থেকে।</p></details>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i> (Head &amp; Neck), Osteology। এই খণ্ডের পৃষ্ঠা নম্বর এখনো মেলানো হয়নি, বইয়ের সাথে মিলিয়ে নিন।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। হাড়, landmark, বড় ছিদ্র আর জোড়ার তল মেশ থেকে মাপা। muscle-এর attachment: স্ক্যানের muscle যেখানে হাড় ছোঁয়, বইয়ে বলা হাড়ের ভেতরে। ছোট ছিদ্র, nerve আর ছোট রক্তনালী স্ক্যানে নেই, সেগুলো শুধু লেখায়।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brain 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Brain <span style="font-weight:500;opacity:.8">· 3D অ্যাটলাস</span></h1>
+  <p class="lead">Cerebral hemisphere-এর lobe আর gyrus, artery-র এলাকা আর Circle of Willis, basal ganglia আর thalamus, ventricle আর CSF, brainstem, cerebellum আর cranial nerve-এর উৎপত্তি।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="lobes" aria-pressed="true">Lobe</button>
+     <button class="btn" data-mode="gyr" aria-pressed="false">Gyrus</button>
+     <button class="btn" data-mode="art" aria-pressed="false">Artery ও Circle of Willis</button>
+     <button class="btn" data-mode="deep" aria-pressed="false">গভীরের অংশ</button>
+     <button class="btn" data-mode="vent" aria-pressed="false">Ventricle</button>
+     <button class="btn" data-mode="stem" aria-pressed="false">Brainstem ও cranial nerve</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="lat">ডান পাশ</button>
+     <button class="btn" data-view="latL">বাঁ পাশ</button>
+     <button class="btn" data-view="sup">ওপর থেকে</button>
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="post">পেছনে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+     <button class="btn" data-view="med">ভেতর থেকে (ডান hemisphere)</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="bone"><i class="dot" style="background:#ece4d4"></i>খুলি</label>
+     <label class="tog"><input type="checkbox" data-layer="deep"><i class="dot" style="background:#7b2cbf"></i>Basal ganglia, thalamus, limbic</label>
+     <label class="tog"><input type="checkbox" data-layer="vent"><i class="dot" style="background:#4cc9f0"></i>Ventricle</label>
+     <label class="tog"><input type="checkbox" data-layer="stem"><i class="dot" style="background:#d4a373"></i>Brainstem, cerebellum</label>
+     <label class="tog"><input type="checkbox" data-layer="vis"><i class="dot" style="background:#f2c230"></i>Optic পথ, pituitary</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>Artery</label>
+     <label class="tog"><input type="checkbox" data-layer="cn"><i class="dot" style="background:#f2c230"></i>Cranial nerve</label>
+     <label class="tog"><input type="checkbox" data-layer="sinus"><i class="dot" style="background:#4a78e0"></i>Dural venous sinus</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-cx">Cortex ও গভীরের অংশ</a><a href="#s-vs">Ventricle ও artery</a><a href="#s-st">Brainstem ও applied</a><a href="#s-viva">Viva</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-cx"><div class="wrap two">
+ <div>
+  <h2>Cerebral hemisphere</h2>
+  <ul>
+   <li><b>প্রধান sulcus:</b> central, lateral, parieto-occipital, calcarine।</li>
+   <li><b>Frontal:</b> precentral (motor, area 4), Broca's (44, 45), prefrontal।</li>
+   <li><b>Parietal:</b> postcentral (sensory, 3-1-2), supramarginal, angular।</li>
+   <li><b>Temporal:</b> auditory (41, 42), Wernicke's (22), hippocampus।</li>
+   <li><b>Occipital:</b> visual (17), calcarine sulcus-এর দুই পাশে।</li>
+   <li><b>Insula আর limbic lobe:</b> লুকানো আর medial অংশ।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>গভীরের অংশ</h2>
+  <ul>
+   <li><b>Basal ganglia:</b> caudate, putamen, globus pallidus; চলাফেরা নিয়ন্ত্রণ।</li>
+   <li><b>Internal capsule:</b> caudate আর thalamus-এর বাইরে, lentiform-এর ভেতরে; পেছনের limb-এ corticospinal পথ।</li>
+   <li><b>Thalamus:</b> sensory relay।</li>
+   <li><b>Hypothalamus:</b> তাপ, ক্ষুধা, তৃষ্ণা, pituitary।</li>
+   <li><b>Limbic:</b> hippocampus, amygdala, fornix, mammillary body, cingulate।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-vs"><div class="wrap two">
+ <div>
+  <h2>Ventricle আর CSF</h2>
+  <ul>
+   <li><b>Lateral ventricle:</b> সামনের, পেছনের, নিচের শিং আর body।</li>
+   <li><b>পথ:</b> Monro, third ventricle, aqueduct, fourth ventricle, Magendie আর Luschka, subarachnoid space, arachnoid granulation।</li>
+   <li><b>পরিমাণ:</b> প্রায় ১৫০ মিলি, দিনে প্রায় ৫০০ মিলি তৈরি।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Circle of Willis</h2>
+  <ul>
+   <li><b>অংশ:</b> দুই ACA, anterior communicating, দুই ICA, দুই posterior communicating, দুই PCA।</li>
+   <li><b>ACA:</b> medial পৃষ্ঠ; পা।</li>
+   <li><b>MCA:</b> পাশের পৃষ্ঠ; মুখ, হাত, ভাষা; lenticulostriate শাখা।</li>
+   <li><b>PCA:</b> occipital আর temporal-এর নিচ; দৃষ্টি।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-st"><div class="wrap two">
+ <div>
+  <h2>Brainstem আর cerebellum</h2>
+  <ul>
+   <li><b>Midbrain:</b> peduncle, colliculus; III আর IV।</li>
+   <li><b>Pons:</b> V পাশ থেকে; VI, VII, VIII pons-medulla খাঁজে।</li>
+   <li><b>Medulla:</b> pyramid, olive; IX, X, XI olive-এর পেছনে, XII pyramid আর olive-এর মাঝে।</li>
+   <li><b>Cerebellum:</b> একই দিকের সমন্বয় আর ভারসাম্য।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Applied</h2>
+  <ul>
+   <li><b>Internal capsule-এ stroke:</b> উল্টো দিকের hemiplegia (lenticulostriate artery)।</li>
+   <li><b>Broca's aphasia:</b> বলতে কষ্ট, বোঝে। <b>Wernicke's aphasia:</b> বোঝে না, অর্থহীন কথা।</li>
+   <li><b>Hydrocephalus:</b> aqueduct বন্ধ হলে।</li>
+   <li><b>Berry aneurysm:</b> anterior communicating-এ বেশি; ফেটে subarachnoid haemorrhage।</li>
+   <li><b>Uncal herniation:</b> III চাপা, pupil বড়।</li>
+   <li><b>Cerebellar ক্ষত:</b> সেই দিকে ataxia, intention tremor।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-viva"><div class="wrap two">
+ <div>
+  <h2>Viva</h2>
+ <details><summary>Primary motor area কোথায়?</summary><p>Precentral gyrus, area 4।</p></details>
+ <details><summary>Broca's area কোথায়?</summary><p>Inferior frontal gyrus, area 44 আর 45, সাধারণত বাঁ দিকে।</p></details>
+ <details><summary>CSF-এর পথ বলো।</summary><p>Lateral ventricle, Monro, third ventricle, aqueduct, fourth ventricle, Magendie আর Luschka, subarachnoid space, arachnoid granulation।</p></details>
+ <details><summary>Circle of Willis-এর অংশ?</summary><p>ACA, anterior communicating, ICA, posterior communicating, PCA।</p></details>
+ <details><summary>কোন cranial nerve brainstem-এর পেছন থেকে বের হয়?</summary><p>Trochlear (IV)।</p></details>
+ <details><summary>Lenticulostriate artery কেন গুরুত্বপূর্ণ?</summary><p>MCA-র শাখা, internal capsule-এ রক্ত দেয়; "artery of cerebral haemorrhage"।</p></details>
+ <details><summary>ACA বন্ধ হলে কোথায় অবশ বেশি?</summary><p>উল্টো দিকের পা।</p></details>
+ <details><summary>Lentiform nucleus কী কী নিয়ে?</summary><p>Putamen আর globus pallidus।</p></details>
+ </div>
+ <div>
+
+ </div>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i>, Head &amp; Neck (খণ্ড ৩): brain অংশ। নিজের ভাষায় লেখা; পৃষ্ঠা নম্বর মিলিয়ে নিতে হবে।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। Brain-এর সব অংশ স্ক্যানের (gyrus, deep nucleus, ventricle, brainstem, cerebellum, optic পথ)। Inferior frontal gyrus স্ক্যানে নেই। Artery-র এলাকা জ্যামিতি থেকে আনুমানিক; artery, cranial nerve আর sinus-এর পথ স্কিম্যাটিক।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

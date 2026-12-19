@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thyroid gland 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Thyroid gland <span style="font-weight:500;opacity:.8">· 3D অ্যাটলাস</span></h1>
+  <p class="lead">Thyroid gland-এর lobe, isthmus আর pyramidal lobe, lobe-এর পৃষ্ঠ আর সম্পর্ক, ওপরের strap muscle, artery, vein আর lymph, recurrent আর external laryngeal nerve, parathyroid gland।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="true">অংশ</button>
+     <button class="btn" data-mode="surf" aria-pressed="false">Lobe-এর পৃষ্ঠ</button>
+     <button class="btn" data-mode="rel" aria-pressed="false">ওপরের muscle</button>
+     <button class="btn" data-mode="blood" aria-pressed="false">রক্ত ও lymph</button>
+     <button class="btn" data-mode="nerve" aria-pressed="false">বিপদের nerve</button>
+     <button class="btn" data-mode="para" aria-pressed="false">Parathyroid</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="lat">ডান পাশ</button>
+     <button class="btn" data-view="latL">বাঁ পাশ</button>
+     <button class="btn" data-view="aobl">সামনে-ডানে</button>
+     <button class="btn" data-view="post">পেছনে-ডানে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="bone"><i class="dot" style="background:#ece4d4"></i>হাড়</label>
+     <label class="tog"><input type="checkbox" data-layer="cart"><i class="dot" style="background:#cfe0d8"></i>Cartilage আর trachea</label>
+     <label class="tog"><input type="checkbox" data-layer="ctx"><i class="dot" style="background:#d99a8b"></i>Oesophagus</label>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#a68a64"></i>Muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>Artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>Vein</label>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>Nerve</label>
+     <label class="tog"><input type="checkbox" data-layer="para"><i class="dot" style="background:#c9a227"></i>Parathyroid</label>
+     <label class="tog"><input type="checkbox" data-layer="node"><i class="dot" style="background:#90be6d"></i>Lymph node</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-gl">অবস্থান ও capsule</a><a href="#s-rel">সম্পর্ক ও রক্ত</a><a href="#s-nv">Nerve ও parathyroid</a><a href="#s-app">Applied ও viva</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-gl"><div class="wrap two">
+ <div>
+  <h2>অবস্থান আর অংশ</h2>
+  <ul>
+   <li><b>কোথায়:</b> গলার সামনে, C5 থেকে T1; trachea আর larynx-এর দুই পাশে আর সামনে।</li>
+   <li><b>ওজন:</b> প্রায় ২৫ গ্রাম; মহিলাদের একটু বড়।</li>
+   <li><b>Lobe:</b> নাশপাতির মতো, প্রায় ৫×৩×২ সেমি; ওপরের মেরু thyroid cartilage-এর oblique line পর্যন্ত, নিচের মেরু পঞ্চম-ষষ্ঠ tracheal ring পর্যন্ত।</li>
+   <li><b>Isthmus:</b> দ্বিতীয় থেকে চতুর্থ tracheal ring-এর সামনে।</li>
+   <li><b>Pyramidal lobe:</b> প্রায় অর্ধেক মানুষের; isthmus থেকে hyoid-এর দিকে, thyroglossal duct-এর অবশেষ।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Capsule আর গেলার সময় ওঠা</h2>
+  <ul>
+   <li><b>True capsule:</b> gland-এর নিজের connective tissue।</li>
+   <li><b>False capsule:</b> pretracheal fascia; মাঝে parathyroid আর রক্তনালীর জাল।</li>
+   <li><b>Berry's ligament:</b> false capsule মোটা হয়ে cricoid-এ লাগে; তাই গেলার সময় gland larynx-এর সাথে ওঠে। গলার ফোলা গেলার সাথে উঠলে সেটা thyroid-এর।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-rel"><div class="wrap two">
+ <div>
+  <h2>Lobe-এর সম্পর্ক</h2>
+  <ul>
+   <li><b>Lateral surface:</b> sternothyroid, sternohyoid, omohyoid-এর superior belly, sternocleidomastoid।</li>
+   <li><b>Medial surface:</b> দুই নালী (trachea, oesophagus), দুই muscle (inferior constrictor, cricothyroid), দুই nerve (external আর recurrent laryngeal), দুই cartilage (thyroid, cricoid)।</li>
+   <li><b>Posterolateral surface:</b> carotid sheath (common carotid)।</li>
+   <li><b>Posterior border:</b> parathyroid, inferior thyroid artery, superior আর inferior artery-র anastomosis।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>রক্ত, lymph, nerve</h2>
+  <ul>
+   <li><b>Artery:</b> superior thyroid (external carotid থেকে), inferior thyroid (thyrocervical trunk থেকে), কখনো thyroidea ima।</li>
+   <li><b>Vein:</b> superior আর middle thyroid internal jugular-এ; inferior thyroid brachiocephalic-এ।</li>
+   <li><b>Lymph:</b> prelaryngeal, pretracheal, paratracheal হয়ে deep cervical node-এ।</li>
+   <li><b>Nerve:</b> middle cervical sympathetic ganglion থেকে vasomotor; নিঃসরণ TSH দিয়ে।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-nv"><div class="wrap two">
+ <div>
+  <h2>দুই বিপদের nerve</h2>
+  <ul>
+   <li><b>External laryngeal:</b> superior thyroid artery-র সাথে ওপরের মেরুর কাছে; artery মেরুর একেবারে কাছে বাঁধতে হয়। কাটলে cricothyroid অবশ, উঁচু সুর হয় না।</li>
+   <li><b>Recurrent laryngeal:</b> tracheo-oesophageal খাঁজে, inferior thyroid artery-র শাখার মাঝে; artery gland থেকে দূরে বাঁধতে হয়। এক পাশে কাটলে hoarseness, দুই পাশে শ্বাসকষ্ট।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Parathyroid</h2>
+  <ul>
+   <li><b>Superior:</b> posterior border-এর মাঝামাঝি; fourth pharyngeal pouch থেকে, জায়গা মোটামুটি স্থির।</li>
+   <li><b>Inferior:</b> নিচের মেরুর কাছে, inferior thyroid artery-র নিচে; third pouch থেকে thymus-এর সাথে নামে, জায়গা বদলায়।</li>
+   <li><b>রক্ত:</b> প্রধানত inferior thyroid artery থেকে।</li>
+   <li><b>ভুলে তুলে ফেললে:</b> calcium কমে tetany।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-app"><div class="wrap two">
+ <div>
+  <h2>Applied</h2>
+  <ul>
+   <li><b>Goitre:</b> gland বড় হওয়া; গেলার সাথে ওঠে। Sternothyroid-এর জন্য ওপরে উঠতে পারে না, তাই বুকে নামে (retrosternal goitre), trachea চেপে শ্বাসকষ্ট।</li>
+   <li><b>Thyroglossal cyst:</b> জিহ্বার foramen caecum থেকে নামার পথে; মাঝরেখায়, জিভ বের করলে ওপরে ওঠে।</li>
+   <li><b>Ectopic (lingual) thyroid:</b> জিহ্বার গোড়ায়; তুলে ফেলার আগে দেখতে হয় গলায় আর thyroid আছে কি না।</li>
+   <li><b>Thyroidectomy:</b> false capsule-এর ভেতরে কাজ; middle thyroid vein আগে বাঁধা; superior artery মেরুর কাছে, inferior artery দূরে; পেছনের অংশ রেখে parathyroid বাঁচানো (subtotal)।</li>
+   <li><b>Tracheostomy:</b> isthmus সরাতে হয়; inferior thyroid vein আর thyroidea ima থেকে রক্তপাতের ঝুঁকি।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Viva</h2>
+ <details><summary>Thyroid গেলার সাথে ওঠে কেন?</summary><p>Pretracheal fascia-র false capsule মোটা হয়ে (Berry's ligament) cricoid-এ লাগে।</p></details>
+ <details><summary>Superior thyroid artery মেরুর কাছে কেন বাঁধা হয়?</summary><p>External laryngeal nerve মেরু থেকে দূরে artery-র সাথে চলে, মেরুর কাছে আলাদা হয়।</p></details>
+ <details><summary>Inferior thyroid artery দূরে কেন বাঁধা হয়?</summary><p>Gland-এর কাছে recurrent laryngeal nerve এর শাখার মাঝে জড়ানো থাকে।</p></details>
+ <details><summary>কোন vein আগে বাঁধতে হয়, কেন?</summary><p>Middle thyroid vein; ছোট আর মোটা, সরাসরি IJV-তে, টানলে ছিঁড়ে যায়।</p></details>
+ <details><summary>Medial surface-এর সম্পর্ক বলো।</summary><p>দুই নালী, দুই muscle, দুই nerve, দুই cartilage।</p></details>
+ <details><summary>Isthmus কোথায়?</summary><p>দ্বিতীয় থেকে চতুর্থ tracheal ring-এর সামনে।</p></details>
+ <details><summary>Thyroidea ima কোথা থেকে?</summary><p>Brachiocephalic trunk বা arch of aorta; প্রায় ৩% মানুষের।</p></details>
+ <details><summary>Inferior parathyroid-এর জায়গা কেন বদলায়?</summary><p>Third pouch থেকে thymus-এর সাথে নামে।</p></details>
+ </div>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i>, Head &amp; Neck (খণ্ড ৩): thyroid gland অধ্যায়। নিজের ভাষায় লেখা; পৃষ্ঠা নম্বর মিলিয়ে নিতে হবে।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। Strap muscle, SCM, thyroid cartilage, trachea, oesophagus, হাড়, common carotid, subclavian, internal jugular আর brachiocephalic vein স্ক্যানের। Thyroid, parathyroid, cricoid আর cricothyroid স্ক্যানে নেই: আসল গঠনগুলোর মাঝের জায়গা ধরে বানানো, আকার আনুমানিক। Artery, vein আর nerve-এর পথ স্কিম্যাটিক।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

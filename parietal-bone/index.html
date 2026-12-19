@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parietal bone 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script src="data/core.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1>Parietal bone (ডান) <span style="font-weight:500;opacity:.8">· মাথার ছাদের হাড়</span></h1>
+  <p class="lead">আসল মানুষের স্ক্যান থেকে নেওয়া ডান parietal bone, সাথে পাশের আসল হাড় আর temporalis। চার কোণ, চার কিনারা আর জোড়ার তল মেশ থেকে মাপা। লেখা A.K. Datta (Head &amp; Neck) অনুযায়ী।</p>
+  
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="true">অংশ</button>
+     <button class="btn" data-mode="lm" aria-pressed="false">landmark</button>
+     <button class="btn" data-mode="att" aria-pressed="false">muscle</button>
+     <button class="btn" data-mode="art" aria-pressed="false">জোড়া</button>
+     <button class="btn" data-mode="rel" aria-pressed="false">আশেপাশে</button>
+     <button class="btn" data-mode="nv" aria-pressed="false">nerve ও নালী</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="post">পেছনে</button>
+     <button class="btn" data-view="lat">বাইরে থেকে</button>
+     <button class="btn" data-view="med">ভেতর থেকে</button>
+     <button class="btn" data-view="sup">উপর থেকে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>nerve (স্কিম্যাটিক)</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>vein ও sinus</label>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#d1495b"></i>muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="vert"><i class="dot" style="background:#d9d0bd"></i>পাশের হাড়</label>
+     <label class="tog"><input type="checkbox" data-layer="skull"><i class="dot" style="background:#e8e0cc"></i>খুলির বাকি হাড়</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-gen">সাধারণ</a><a href="#s-feat">বৈশিষ্ট্য</a><a href="#s-art">জোড়া ও muscle</a><a href="#s-dev">clinical</a><a href="#s-viva">ভাইভা</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-gen"><div class="wrap two">
+ <div>
+  <h2>সাধারণ</h2>
+  <ul>
+   <li>দুই parietal মিলে খুলির ছাদ আর পাশের বড় অংশ। চতুর্ভুজ, বাঁকা চ্যাপ্টা হাড়।</li>
+   <li>জোড়া: অন্য parietal (sagittal), frontal (coronal), occipital (lambdoid), temporal (squamous আর parietomastoid), sphenoid-এর greater wing।</li>
+   <li><b>কিনারা:</b> sagittal (সবচেয়ে লম্বা, খাঁজকাটা), frontal, occipital, squamosal (বাঁকা, বাইরে-নিচে ঢালু, temporal-এর নিচে ঢাকা)।</li>
+  </ul>
+  <p class="ref">Datta, Head &amp; Neck: osteology (পৃষ্ঠা নম্বর মেলানো বাকি)</p>
+ </div>
+ <div>
+  <h2>অংশ</h2>
+  <ul>
+   <li><b>External surface:</b> উত্তল। মাঝে parietal tuber; তার নিচে আড়াআড়ি superior আর inferior temporal line; পেছনে-উপরে sagittal border-এর কাছে parietal foramen (emissary vein)। Temporal line-এর নিচের অংশ temporal fossa-র অংশ।</li>
+   <li><b>Internal surface:</b> অবতল; মস্তিষ্কের gyrus-এর ছাপ আর middle meningeal vessels-এর শাখার গভীর খাঁজ (সামনে-নিচ থেকে উপরে-পেছনে)। Sagittal border বরাবর superior sagittal sinus-এর অর্ধেক খাঁজ আর arachnoid granulation-এর গর্ত।</li>
+   <li><b>Frontal angle:</b> সামনে-উপরে, প্রায় সমকোণ; bregma-তে। জন্মের সময় এখানে anterior fontanelle।</li>
+   <li><b>Sphenoidal angle:</b> সামনে-নিচে, সরু আর লম্বা; sphenoid-এর greater wing-এর সাথে, pterion-এ। ভেতরে middle meningeal artery-র frontal শাখার গভীর খাঁজ বা সুড়ঙ্গ।</li>
+   <li><b>Occipital angle:</b> পেছনে-উপরে, গোল; lambda-য়। জন্মের সময় এখানে posterior fontanelle।</li>
+   <li><b>Mastoid angle:</b> পেছনে-নিচে, ভোঁতা; temporal-এর mastoid অংশ আর occipital-এর সাথে, asterion-এ। ভেতরে sigmoid sinus-এর খাঁজের শুরু।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-feat"><div class="wrap two">
+ <div>
+  <h2>চার কিনারা</h2>
+  <ul>
+   <li><b>Sagittal:</b> উপরে, অন্য parietal-এর সাথে; ভেতরে superior sagittal sinus-এর অর্ধেক খাঁজ।</li>
+   <li><b>Frontal:</b> সামনে, coronal suture।</li>
+   <li><b>Occipital:</b> পেছনে, lambdoid suture; খুব খাঁজকাটা।</li>
+   <li><b>Squamosal:</b> নিচে, তিন ভাগ: সামনে sphenoid-এর greater wing, মাঝে temporal-এর squama (ঢালু কিনারায় চাপা), পেছনে mastoid অংশ।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>ডান না বাম</h2>
+  <ul>
+   <li>উত্তল পৃষ্ঠ বাইরে, sagittal border (লম্বা সোজা খাঁজকাটা কিনারা) উপরে।</li>
+   <li>Sphenoidal angle (সরু, লম্বা কোণ) সামনে-নিচে; ভেতরে middle meningeal artery-র খাঁজ এই কোণ থেকে উপরে-পেছনে ছড়ায়।</li>
+   <li>এভাবে ধরলে হাড়টা যে পাশে পড়ে, সেই পাশের। 3D-তে ডানটা দেখানো।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-art"><div class="wrap two">
+ <div>
+  <h2>জোড়া</h2>
+  <table class="cmp"><thead><tr><th>জোড়া</th><th>কোথায়</th></tr></thead><tbody><tr><td>Coronal suture</td><td>Frontal আর দুই parietal-এর মাঝে আড়াআড়ি; মাঝে bregma।</td></tr><tr><td>Sagittal suture</td><td>দুই parietal-এর মাঝে মধ্যরেখায়; সামনে bregma, পেছনে lambda।</td></tr><tr><td>Lambdoid suture</td><td>দুই parietal আর occipital-এর মাঝে উল্টো V; মাথায় lambda।</td></tr><tr><td>Squamous suture</td><td>Temporal-এর squamous অংশের বাঁকা কিনারা parietal-এর উপর আঁশের মতো চেপে বসে।</td></tr><tr><td>Sphenoparietal suture</td><td>Greater wing-এর ডগা আর parietal-এর sphenoidal angle; pterion-এর মাঝের অনুভূমিক রেখা।</td></tr></tbody></table>
+ </div>
+ <div>
+  <h2>muscle-এর attachment</h2>
+  <table class="cmp"><thead><tr><th>muscle</th><th>কোথায়</th></tr></thead><tbody id="tbl-att"></tbody></table>
+  <p class="note">Temporal fascia superior temporal line-এ লাগে; occipitofrontalis-এর aponeurosis (galea) এর উপর দিয়ে যায়, হাড়ে লাগে না।</p>
+ </div>
+</div></section>
+<section class="band sec" id="s-dev"><div class="wrap two">
+ <div>
+  <h2>Development আর ossification</h2>
+  <ul>
+   <li>Membrane-এ ossification; parietal tuber-এর কাছে দুই center, ৭ম সপ্তাহে, তাড়াতাড়ি মিশে যায়।</li>
+   <li>জন্মের সময় চার কোণে fontanelle থাকে: anterior (frontal angle), posterior (occipital angle), anterolateral (sphenoidal), posterolateral (mastoid)।</li>
+  </ul>
+ </div>
+ <div>
+  <h2>clinical</h2>
+  <ul>
+   <li><b>Extradural hematoma:</b> pterion-এ (sphenoidal angle) আঘাতে middle meningeal artery-র frontal শাখা ছিঁড়ে; চেতনা ফিরে আবার হারানো (lucid interval)। Burr hole করা হয় pterion-এর উপর।</li>
+   <li><b>Fontanelle:</b> শিশুর anterior fontanelle ফুলে থাকলে মাথার ভেতরে চাপ বেশি, বসে গেলে পানিশূন্যতা।</li>
+   <li><b>Parietal foramen</b> বড় হতে পারে (জন্মগত); emissary vein দিয়ে চামড়ার সংক্রমণ sinus-এ যেতে পারে।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-viva"><div class="wrap">
+<h2>ভাইভায় যা জিজ্ঞেস করে</h2>
+ <details><summary>Parietal-এর কোন কোণ সবচেয়ে গুরুত্বপূর্ণ, কেন?</summary><p>Sphenoidal angle: pterion-এ, ভেতরে middle meningeal artery-র frontal শাখা; আঘাতে extradural hematoma।</p></details>
+ <details><summary>Parietal কয়টা হাড়ের সাথে জোড়া?</summary><p>পাঁচটা: অন্য parietal, frontal, occipital, temporal, sphenoid।</p></details>
+ <details><summary>Parietal foramen দিয়ে কী যায়?</summary><p>Emissary vein (superior sagittal sinus থেকে মাথার চামড়ার vein-এ)।</p></details>
+ <details><summary>Pterion কী?</summary><p>Frontal, parietal, temporal আর sphenoid-এর greater wing মিলে H আকার জায়গা; zygomatic arch-এর মাঝের প্রায় ৪ সেমি উপরে।</p></details>
+ <details><summary>ডান না বাম কীভাবে বলবেন?</summary><p>উত্তল পৃষ্ঠ বাইরে, sagittal border উপরে, sphenoidal angle সামনে-নিচে রাখলে যে পাশে পড়ে।</p></details>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i> (Head &amp; Neck), Osteology। এই খণ্ডের পৃষ্ঠা নম্বর এখনো মেলানো হয়নি, বইয়ের সাথে মিলিয়ে নিন।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। হাড়, landmark, বড় ছিদ্র আর জোড়ার তল মেশ থেকে মাপা। muscle-এর attachment: স্ক্যানের muscle যেখানে হাড় ছোঁয়, বইয়ে বলা হাড়ের ভেতরে। ছোট ছিদ্র, nerve আর ছোট রক্তনালী স্ক্যানে নেই, সেগুলো শুধু লেখায়।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>

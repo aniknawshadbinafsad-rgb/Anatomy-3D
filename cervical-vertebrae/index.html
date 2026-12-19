@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cervical vertebrae 3D অ্যাটলাস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer/viewer.css">
+<style>
+.ref{font-size:13px;color:var(--mute);margin-top:6px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.cmp th,table.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+table.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.spec{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spec a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#eef5f2;text-decoration:none;font-weight:600}
+.spec a[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<script>
+/* URL-এর #typical, #atlas, #axis, #seventh দেখে কোন vertebra দেখাবে ঠিক করে */
+(function(){var L=["typical", "atlas", "axis", "seventh"],h=location.hash.slice(1),s=L.indexOf(h)>=0?h:'typical';
+window.SPEC=s;document.documentElement.dataset.spec=s;
+document.write('<script src="data/'+s+'-core.js"><\/script>');
+addEventListener('hashchange',function(){var n=location.hash.slice(1);if(L.indexOf(n)>=0&&n!==s)location.reload()});})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band stage">
+ <div class="wrap">
+  <h1><span data-only="typical">typical cervical vertebra <span style="font-weight:500;opacity:.8">· C3–C6 (মডেল C4)</span></span><span data-only="atlas">Atlas <span style="font-weight:500;opacity:.8">· প্রথম cervical vertebra (C1)</span></span><span data-only="axis">Axis <span style="font-weight:500;opacity:.8">· দ্বিতীয় cervical vertebra (C2)</span></span><span data-only="seventh">Vertebra prominens <span style="font-weight:500;opacity:.8">· সপ্তম cervical vertebra (C7)</span></span></h1>
+  <p class="lead">আসল মানুষের স্ক্যান থেকে নেওয়া vertebra, সাথে পাশের আসল হাড়, disc আর muscle। Foramen transversarium আর জোড়ার তল মেশ থেকে মাপা। "কোনটা?" দিয়ে C1 থেকে C7 চেনার প্র্যাকটিস করুন। লেখা A.K. Datta (Head &amp; Neck) অনুযায়ী।</p>
+  <nav class="spec" aria-label="কোন vertebra"><a href="#typical" data-spec-link="typical">Typical (C4)</a><a href="#atlas" data-spec-link="atlas">Atlas (C1)</a><a href="#axis" data-spec-link="axis">Axis (C2)</a><a href="#seventh" data-spec-link="seventh">C7</a></nav>
+  <div class="grid">
+   <div>
+    <div class="view" id="view"><div class="load" id="load">মডেল লোড হচ্ছে…</div><div id="pins"></div><div class="hint">এক আঙুলে ঘোরান · দুই আঙুলে জুম/সরান</div></div>
+    <div class="bar" role="group" aria-label="মোড">
+     <button class="btn" data-mode="parts" aria-pressed="true">অংশ</button>
+     <button class="btn" data-mode="lm" aria-pressed="false">landmark</button>
+     <button class="btn" data-mode="att" aria-pressed="false">muscle</button>
+     <button class="btn" data-mode="rel" aria-pressed="false">artery ও nerve</button>
+     <button class="btn" data-mode="joint" aria-pressed="false">joint</button>
+     <button class="btn" data-mode="which" aria-pressed="false">কোনটা?</button>
+     <button class="btn" data-mode="quiz" aria-pressed="false">কুইজ</button>
+    </div>
+    <div class="bar" role="group" aria-label="দৃশ্য">
+     <button class="btn" data-view="ant">সামনে</button>
+     <button class="btn" data-view="post">পেছনে</button>
+     <button class="btn" data-view="lat">বাইরে থেকে</button>
+     <button class="btn" data-view="sup">উপর থেকে</button>
+     <button class="btn" data-view="inf">নিচ থেকে</button>
+    </div>
+    <div class="layers" role="group" aria-label="লেয়ার"><span class="lt">লেয়ার:</span>
+     <label class="tog"><input type="checkbox" data-layer="muscle"><i class="dot" style="background:#d1495b"></i>muscle</label>
+     <label class="tog"><input type="checkbox" data-layer="vert"><i class="dot" style="background:#d9d0bd"></i>পাশের হাড়</label>
+     <label class="tog"><input type="checkbox" data-layer="nerve"><i class="dot" style="background:#f2c230"></i>nerve (স্কিম্যাটিক)</label>
+     <label class="tog"><input type="checkbox" data-layer="artery"><i class="dot" style="background:#e0443e"></i>artery</label>
+     <label class="tog"><input type="checkbox" data-layer="vein"><i class="dot" style="background:#4a78e0"></i>vein</label>
+    </div>
+   </div>
+   <div class="side">
+    <div class="info" id="info" aria-live="polite"></div>
+    <div id="legend"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="nav" aria-label="বিভাগ"><div class="scroll">
+<a href="#s-gen">সাধারণ</a><a href="#s-spec">বৈশিষ্ট্য</a><a href="#s-att">attachment</a><a href="#s-joint">জোড়া</a><a href="#s-viva">ভাইভা</a><a href="#s-credit">সূত্র</a>
+</div></nav>
+<section class="band sec" id="s-gen"><div class="wrap two">
+ <div>
+  <h2>সাধারণ</h2>
+  <ul>
+   <li>সাতটা cervical vertebra। <b>চেনার মূল চিহ্ন: transverse process-এ foramen transversarium।</b></li>
+   <li>Typical: C3, C4, C5, C6। Atypical: C1 (atlas), C2 (axis), C7 (vertebra prominens); C6-এর anterior tubercle বড় (carotid tubercle)।</li>
+   <li>Body ছোট, আড়াআড়ি চওড়া; কারণ ঘাড়ে ভার কম, নড়াচড়া বেশি।</li>
+   <li>Vertebral foramen বড়, ত্রিভুজাকার: spinal cord-এর cervical enlargement।</li>
+  </ul>
+  <p class="ref">Datta, Head &amp; Neck: osteology (পৃষ্ঠা নম্বর মেলানো বাকি)</p>
+ </div>
+ <div>
+  <h2>চার ধরনের তুলনা</h2>
+  <table class="cmp"><thead><tr><th></th><th>Body</th><th>Spine</th><th>বিশেষ চিহ্ন</th></tr></thead><tbody><tr><td>Typical (C3–C6)</td><td>ছোট, চওড়া; উপরে দুই পাশে uncus</td><td>ছোট, bifid</td><td>Anterior আর posterior tubercle</td></tr><tr><td>Atlas (C1)</td><td>নেই</td><td>নেই (posterior tubercle)</td><td>দুই arch, lateral mass; dens-এর facet</td></tr><tr><td>Axis (C2)</td><td>আছে, উপরে dens</td><td>বড়, মোটা, bifid</td><td>Dens; বাঁকা foramen transversarium</td></tr><tr><td>C7</td><td>বড়, thoracic-এর দিকে</td><td>লম্বা, bifid নয়</td><td>ছোট foramen transversarium, artery যায় না</td></tr></tbody></table>
+ </div>
+</div></section>
+<section class="band sec" id="s-spec"><div class="wrap">
+  <div data-only="typical">
+  <h2>Typical cervical vertebra</h2>
+  <ul>
+   <li><b>Body:</b> উপরের পৃষ্ঠ আড়াআড়ি অবতল, দুই পাশের কিনারা উঁচু (uncus); নিচের পৃষ্ঠের সামনের কিনারা নিচে ঝুলে নিচের vertebra-র সামনে পড়ে।</li>
+   <li><b>Pedicle:</b> পেছনে-বাইরে; উপরের আর নিচের notch প্রায় সমান গভীর।</li>
+   <li><b>Lamina:</b> লম্বা, সরু। <b>Spine:</b> ছোট, bifid।</li>
+   <li><b>Articular process:</b> উপর-নিচে মিলে articular pillar; superior facet চ্যাপ্টা, উপরে-পেছনে মুখ করা।</li>
+   <li><b>Transverse process:</b> foramen transversarium; anterior root (costal element) আর posterior root (আসল transverse process) মাঝে intertubercular lamella দিয়ে যুক্ত। উপরের পৃষ্ঠে spinal nerve-এর ventral ramus-এর খাঁজ।</li>
+  </ul>
+  </div>
+  <div data-only="atlas">
+  <h2>Atlas</h2>
+  <ul>
+   <li>Body আর spine নেই; anterior arch, posterior arch আর দুই lateral mass। Development-এ atlas-এর body axis-এর সাথে জুড়ে dens হয়।</li>
+   <li><b>Anterior arch:</b> সামনে anterior tubercle (longus colli), পেছনে dens-এর facet।</li>
+   <li><b>Posterior arch:</b> পেছনে posterior tubercle (rectus capitis posterior minor); উপরের পৃষ্ঠে lateral mass-এর পেছনে vertebral artery আর suboccipital nerve-এর খাঁজ।</li>
+   <li><b>Lateral mass:</b> উপরে ডিম্বাকার অবতল superior facet (occipital condyle), নিচে গোল inferior facet (axis); ভেতরে transverse ligament-এর tubercle।</li>
+   <li><b>Transverse process:</b> সবচেয়ে চওড়া; ডগা mastoid আর mandible-এর angle-এর মাঝে ছোঁয়া যায়।</li>
+  </ul>
+  </div>
+  <div data-only="axis">
+  <h2>Axis</h2>
+  <ul>
+   <li><b>Dens:</b> body থেকে উপরে দাঁতের মতো। সামনে facet (atlas-এর anterior arch), পেছনে transverse ligament-এর খাঁজ; ডগায় apical ligament, পাশে alar ligament।</li>
+   <li><b>Superior articular facet:</b> বড়, চ্যাপ্টা, body আর pedicle-এর উপর; উপরে-বাইরে মুখ করা।</li>
+   <li><b>Inferior articular process:</b> lamina-র সাথে, পেছনে; C3-এর সাথে zygapophyseal joint।</li>
+   <li><b>Transverse process:</b> ছোট, একটাই tubercle; foramen transversarium বাঁকা।</li>
+   <li><b>Spine:</b> বড়, মোটা, bifid; occipital-এর নিচে প্রথম ছোঁয়া যায়।</li>
+  </ul>
+  </div>
+  <div data-only="seventh">
+  <h2>Vertebra prominens (C7)</h2>
+  <ul>
+   <li><b>Spine:</b> লম্বা, bifid নয়, ডগায় tubercle; ligamentum nuchae এখানে শেষ হয়।</li>
+   <li><b>Transverse process:</b> বড়; anterior tubercle ছোট বা নেই। Foramen transversarium ছোট: vertebral artery যায় না, শুধু accessory vertebral vein।</li>
+   <li>Costal element বড় হয়ে <b>cervical rib</b> হতে পারে।</li>
+   <li>Transverse process-এর anterior border-এ suprapleural membrane (Sibson's fascia)।</li>
+  </ul>
+  </div>
+  <p class="ref">Datta, Head &amp; Neck: osteology (পৃষ্ঠা নম্বর মেলানো বাকি)</p>
+</div></section>
+<section class="band sec" id="s-att"><div class="wrap two">
+ <div>
+  <h2>muscle-এর attachment</h2>
+  <table class="cmp"><thead><tr><th>muscle</th><th>কোথায়</th></tr></thead><tbody id="tbl-att"></tbody></table>
+  <p class="note">রং শুধু বইয়ে বলা muscle-এর, যেখানে স্ক্যানের muscle হাড় ছোঁয়। Ligament (ligamentum nuchae, ligamenta flava, transverse ligament) স্ক্যানে নেই, লেখায় আছে।</p>
+ </div>
+ <div>
+  <h2>clinical</h2>
+  <ul>
+   <li><b>Cervical rib:</b> C7-এর costal element বড়; subclavian artery আর brachial plexus-এর নিচের trunk (C8, T1) চেপে হাতে ব্যথা, অবশ ভাব, দুর্বল নাড়ি (thoracic outlet syndrome)।</li>
+   <li><b>Cervical spondylosis:</b> uncovertebral আর facet joint-এ osteophyte হয়ে intervertebral foramen সরু; nerve root চাপে।</li>
+   <li><b>Dens fracture</b> আর <b>hangman's fracture</b> (C2-এর pars interarticularis ভাঙা, ফাঁসিতে)।</li>
+   <li><b>Atlanto-axial instability:</b> transverse ligament দুর্বল (rheumatoid arthritis, Down syndrome); dens পেছনে গিয়ে cord চাপে।</li>
+   <li><b>Jefferson fracture:</b> মাথায় উপর থেকে ভার পড়ে atlas-এর ring কয়েক জায়গায় ভাঙে।</li>
+   <li><b>Carotid tubercle (C6):</b> এর সাথে চেপে common carotid artery থেকে রক্তপাত সাময়িক থামানো যায়।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-joint"><div class="wrap two">
+ <div>
+  <h2>Craniovertebral joint</h2>
+  <table class="cmp"><thead><tr><th>Joint</th><th>ধরন</th><th>নড়াচড়া</th></tr></thead><tbody><tr><td>Atlanto-occipital</td><td>Synovial · ellipsoid</td><td>মাথা সামনে-পেছনে (হ্যাঁ)</td></tr><tr><td>Lateral atlanto-axial (২টা)</td><td>Synovial · plane</td><td>মাথা ঘোরানো (না)</td></tr><tr><td>Median atlanto-axial</td><td>Synovial · pivot</td><td>মাথা ঘোরানো (না)</td></tr></tbody></table>
+ </div>
+ <div>
+  <h2>Ligament</h2>
+  <ul>
+   <li><b>Cruciform ligament:</b> transverse ligament of atlas + উপরে-নিচে লম্বা অংশ।</li>
+   <li><b>Alar ligament:</b> dens-এর পাশ থেকে occipital condyle-এর ভেতরে; বেশি ঘোরা আটকায়।</li>
+   <li><b>Apical ligament:</b> dens-এর ডগা থেকে foramen magnum-এর সামনের কিনারায়।</li>
+   <li><b>Membrana tectoria:</b> posterior longitudinal ligament-এর উপরের অংশ।</li>
+  </ul>
+ </div>
+</div></section>
+<section class="band sec" id="s-viva"><div class="wrap">
+<h2>ভাইভায় যা জিজ্ঞেস করে</h2>
+ <details><summary>Cervical vertebra চেনার মূল চিহ্ন?</summary><p>Transverse process-এ foramen transversarium।</p></details>
+ <details><summary>Atypical cervical vertebra কোনগুলো?</summary><p>C1, C2, C7 (আর আংশিক C6)।</p></details>
+ <details><summary>Foramen transversarium দিয়ে কী যায়?</summary><p>Vertebral artery (C6–C1), vertebral vein, sympathetic plexus। C7-এ শুধু vein।</p></details>
+ <details><summary>Atlas-এর body কোথায় গেল?</summary><p>Axis-এর সাথে জুড়ে dens হয়েছে।</p></details>
+ <details><summary>Uncus কী, এর clinical গুরুত্ব?</summary><p>Typical cervical body-র উপরের পাশের উঁচু ঠোঁট; uncovertebral joint তৈরি করে, osteophyte হয়ে nerve root চাপে।</p></details>
+ <details><summary>কোন joint-এ মাথা "হ্যাঁ" আর কোনটায় "না" বলে?</summary><p>হ্যাঁ: atlanto-occipital; না: atlanto-axial।</p></details>
+ <details><summary>Vertebra prominens কোনটা?</summary><p>C7; spine লম্বা, bifid নয়।</p></details>
+ <details><summary>Carotid tubercle কোথায়?</summary><p>C6-এর transverse process-এর anterior tubercle।</p></details>
+</div></section>
+<section class="band" id="s-credit"><div class="wrap">
+ <h2>সূত্র ও লাইসেন্স</h2>
+ <p><b>লেখার রেফারেন্স:</b> A.K. Datta, <i>Essentials of Human Anatomy</i> (Head &amp; Neck), Osteology। এই খণ্ডের পৃষ্ঠা নম্বর এখনো মেলানো হয়নি, বইয়ের সাথে মিলিয়ে নিন।</p>
+ <p><b>3D মেশ:</b> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 Japan</a>। একজন প্রাপ্তবয়স্ক পুরুষের MRI থেকে তৈরি। হাড়, landmark, বড় ছিদ্র আর জোড়ার তল মেশ থেকে মাপা। muscle-এর attachment: স্ক্যানের muscle যেখানে হাড় ছোঁয়, বইয়ে বলা হাড়ের ভেতরে। ছোট ছিদ্র, nerve আর ছোট রক্তনালী স্ক্যানে নেই, সেগুলো শুধু লেখায়।</p>
+ <p class="note">এটি একটি খসড়া। ছাত্রদের দেওয়ার আগে anatomy বিভাগের একজন শিক্ষককে দিয়ে রিভিউ করিয়ে নিন।</p>
+</div></section>
+
+<script>document.querySelectorAll('[data-only]').forEach(function(e){if(e.dataset.only.split(' ').indexOf(window.SPEC)<0)e.remove()})</script>
+<script src="content.js"></script>
+<script type="module" src="viewer/viewer.js"></script>
+</body>
+</html>
